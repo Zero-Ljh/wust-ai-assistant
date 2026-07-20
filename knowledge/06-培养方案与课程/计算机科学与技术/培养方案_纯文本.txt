@@ -1,0 +1,1932 @@
+1
+计算机科学与技术专业培养方案（2024 级）
+Curriculum for Undergraduate of Computer Science and
+Technology Major（2024 级）
+一、专业介绍
+本专业从1988 年开始招收本科生，1996 年建成为湖北省重点学科，
+2005 年获得计算机科学与技术一级学科硕士学位授予权，2010 年获批国
+家特色专业立项建设，2011 年获得模式识别与人工智能二级博士授予权，
+2014 年获批国家级虚拟仿真实验教学中心，2015 年获批国家级实验教学
+示范中心和教育部高等学校计算机类专业教学指导委员会“高等学校计算
+机系统能力培养研究项目”第一批试点单位，2016 年获批湖北省级示范实
+习实训基地建设，2019 年获批国家级一流本科专业建设点，2023 年通过
+工程教育专业认证。
+I.
+Professional Introduction
+This major began to enroll undergraduates in 1988, was established as a key
+discipline in Hubei Province in 1996, was granted the right to confer the
+Master's degree in Computer Science and Technology in 2005, was approved for
+the project of building a national characteristic specialty in 2010, was granted
+the right to confer the doctoral degree in Pattern Recognition and Artificial
+Intelligence in 2011, was approved for the establishment of a national virtual
+simulation experimental teaching center in 2014, was approved for the
+establishment of a national experimental teaching demonstration center in 2015,
+was approved as one of the first pilot units of the "Research Project on
+2
+Cultivating Computer System Capabilities of Universities" by the Teaching
+Committee of the Computer Science and Technology Major of the Ministry of
+Education in 2015, was approved for the construction of a Hubei provincial
+exemplary internship and practice base in 2016, was approved for the
+construction of a national top-class undergraduate major in 2019, and passed the
+engineering education professional accreditation in 2023.
+二、培养目标
+本专业培养德智体美劳全面发展、思想素质高、基础扎实、知识面宽、
+实践能力强、具有国际视野和创新精神、能适应计算机科学与技术发展需
+要的拔尖创新型人才。该专业毕业生能够对计算机学科的前沿有较深的了
+解、熟悉最新的系统开发平台和开发工具，能够从事计算机软硬件设计及
+计算机应用系统的研制和开发，能够将计算机科学与技术领域的基础理论
+和专门知识用于解决复杂工程问题，能够在互联网、信息产业、钢铁冶金
+等行业的计算机相关领域部门中从事计算机软硬件系统的研究、设计、开
+发、工程管理等工作。期待毕业生五年左右达到以下目标：
+1. 积极投身社会主义建设事业，自觉践行社会主义核心价值观，具有良好
+的人文科素养、社会责任感，遵守职业道德和规范。
+2. 能够将数学、自然科学和专业知识用于解决在计算机及相关领域遇到的
+复杂工程问题。
+3. 能够设计针对计算机领域复杂工程问题的解决方案，能够在计算机相关
+领域的复杂工程项目中胜任研究、设计、开发和项目管理工作。
+3
+4. 具有一定的国际视野，能在多学科、多文化背景下与业界同行及社会公
+众进行有效沟通和交流，能够胜任团队的核心或领导工作。
+5. 能够适应国民经济发展需求、不断地自主学习，在工作中不断创新。
+II. Training objectives
+This major trains undergraduate students to be good humanistic quality,
+international
+vision,
+innovative
+spirit,
+solid
+theoretical
+knowledge
+and
+professional skills of computer science and technology, strong team cooperation
+ability and lifelong learning ability. Make it become a qualified builder and
+reliable successor of the socialist cause of all-round development of morality,
+intelligence, physique, beauty and labor. High-quality application-oriented
+talents who are capable of working in computer related departments of Internet,
+information industry, iron and steel metallurgy, engaged in the design and
+development of computer hardware and software systems, system testing,
+operation and maintenance, project management and other work.
+Graduates of this major are expected to achieve the following professional
+abilities in about 5 years of work:
+1. Have a good human arts literacy, social responsibility, adhere to professional
+ethics and norms, and be able to consider the impact of social, health, safety,
+legal, cultural and environmental factors in the practice of engineering projects
+in computer and related fields.
+2. Be able to use mathematics, natural science and professional knowledge to
+solve complex engineering problems in computer and related fields in software
+4
+and
+hardware
+system
+research
+and
+development,
+analysis
+and
+design,
+development and testing, project management and other engineering practices.
+3. Capable of designing and developing computer hardware and software
+systems, system testing, operation and maintenance, project management, etc. in
+computer related departments in information industry, iron and steel metallurgy,
+automobile and shipbuilding, financial and trade industries.
+4. Good expression, communication, coordination and leadership skills as well
+as foreign language application skills; able to organize and manage project
+teams in this field in a multi-disciplinary and multi-cultural context.
+5. With a good international vision and lifelong learning ability, I can actively
+adapt to the changes of social development and career development demands,
+constantly update my professional knowledge and improve my personal ability
+and technical level through independent learning.
+三、专业特色
+1. 依托以两大国家级教学中心为核心的实践基地集群，夯实学生专业基础，
+提升学生实践创新能力。
+2. 围绕强专业基础、重工程应用和具备国际竞争力的三位一体人才培养目
+标，建立多层次教学体系，适应社会对多样化应用型人才的需求。
+3. 健全学生课外科技活动和创新创业活动社团组织，扩大课外科技活动和
+创新创业活动受众，引领学生的创新创业文化。
+III. Professional characteristics
+5
+1. Relying on a cluster of practical bases with two national-level teaching
+centers at its core, we aim to solidify students' professional foundations and
+enhance their practical innovation capabilities.
+2. Centered around the tripartite talent cultivation goals of strengthening
+professional foundations, emphasizing engineering applications, and fostering
+internationally competitive individuals, we aim to establish a multi-level
+teaching system to meet the diverse demands of society for applied talents.
+3. We aim to strengthen extracurricular scientific and technological activities as
+well as innovation and entrepreneurship club organizations for students, expand
+the audience for extracurricular scientific and technological activities and
+innovation and entrepreneurship activities, thus lead the culture of innovation
+and entrepreneurship among students.
+四、毕业要求
+1. 工程知识：具备数学、自然科学知识，系统掌握计算机领域的工程基础
+和专业知识，能够将相关知识用于解决计算机领域的复杂工程问题。
+2. 问题分析：能够综合运用数学、自然科学和工程科学的基本原理和方法，
+通过文献研究，对计算机领域的复杂工程问题进行识别、表达和分析，以
+获得有效结论。
+3. 设计/开发解决方案：能够综合运用理论和技术手段，针对计算机领域的
+复杂工程问题提出解决方案，设计满足特定需求的计算机软硬件系统、模
+块或开发流程，够在设计中体现创新意识，并能够综合考虑社会、健康、
+安全、法律、文化以及环境等制约因素。
+6
+4. 研究：能够基于科学原理并采用科学方法对计算机领域的复杂工程问题
+进行研究，制定技术路线、设计实施方案、分析解释实验数据，通过信息
+综合得到合理有效的结论。
+5. 使用现代工具：能够针对计算机领域的复杂工程问题，开发、选择与使
+用恰当的软硬件开发环境与工具、信息检索与分析工具，对复杂计算机工
+程问题进行仿真与模拟，并能够理解其局限性。
+6. 工程与社会：能够基于计算机工程相关背景知识进行合理分析，评价计
+算机领域软硬件开发、系统设计等工程实践和复杂工程问题解决方案对社
+会、健康、安全、法律以及文化的影响，并理解应承担的社会责任。
+7. 环境和可持续发展：具有环境保护和可持续发展的意识，能够理解和评
+价针对计算机领域的复杂工程问题的工程实践对环境、社会可持续发展的
+影响。
+8. 职业规范：具有良好的人文社会科学素养和较强的社会责任感，树立和
+践行社会主义核心价值观，能够在计算机软硬件系统设计与开发等工程实
+践中理解并遵守工程职业道德和规范，履行计算机工程师的社会责任。
+9. 个人和团队：具有较强的团队合作意识与能力，能够正确理在多学科背
+景下的团队中承担个体、团队成员以及负责人的角色，并承担相应责任和
+义务。
+10. 沟通：能够就计算机领域的复杂工程问题与业界同行及社会公众进行
+有效沟通和交流，能够撰写报告和设计文稿、陈述发言、清晰表达或回应
+指令，并具备一定的国际视野，能够在跨文化背景下进行沟通和交流。
+7
+11. 项目管理：理解并掌握计算机工程项目的成本、进度、范围、质量、
+风险等管理原理与经济决策方法，并能在多学科环境中应用。
+12. 终身学习：具有自主学习和终身学习的意识，能够追踪计算机专业领
+域的发展动态，有不断学习和适应发展的能力。
+IV. Requirements
+1. Engineering knowledge: I have the knowledge of mathematics and natural
+science, have a systematic grasp of the engineering foundation and professional
+knowledge in the field of computer, and can apply the relevant knowledge to
+solve complex engineering problems in the field of computer.
+2. Problem analysis: I can use the basic principles and methods of mathematics,
+natural science and engineering science comprehensively to identify, express
+and analyze complex engineering problems in the field of computer through
+literature research, so as to obtain effective conclusions.
+3. design/development solutions: can the integrated use of theory and
+technology, in view of the complex engineering problems put forward solutions
+in the field of computer, designed to meet the specific needs of the computer
+hardware and software system, module, or the development process, is reflected
+in the design innovation, and to consider the social, health, safety, legal, cultural,
+and environmental factors, etc.
+4. Research: I can study complex engineering problems in computer field based
+on scientific principles and using scientific methods, formulate technical routes,
+8
+design implementation plans, analyze and interpret experimental data, and draw
+reasonable and effective conclusions through information synthesis.
+5. Use modern tools: Able to develop, select and use appropriate software and
+hardware development environments and tools, information retrieval and
+analysis
+tools,
+simulate
+complex
+computer
+engineering
+problems,
+and
+understand their limitations for complex engineering problems in the computer
+field.
+6. Engineering and society: Be able to conduct reasonable analysis based on
+relevant background knowledge of computer engineering, evaluate the impact of
+engineering practices such as software and hardware development and system
+design in computer field and solutions to complex engineering problems on
+society, health, safety, law and culture, and understand the social responsibilities
+that should be undertaken.
+7.
+Environment
+and
+sustainable
+development:
+with
+the
+awareness
+of
+environmental protection and sustainable development, able to understand and
+evaluate the impact of engineering practices for complex engineering problems
+in the field of computer on the sustainable development of the environment and
+society.
+8. Professional norms: have good humanistic and social science literacy and
+strong social responsibility, establish and practice the socialist core values, be
+able to understand and abide by the engineering professional ethics and norms in
+the design and development of computer software and hardware systems and
+9
+other engineering practices, and fulfill the social responsibility of computer
+engineers.
+9. Individual and team: Strong sense and ability of teamwork, able to correctly
+assume the roles of individual, team member and leader in a multi-disciplinary
+team, and assume corresponding responsibilities and obligations.
+10. Communication: able to effectively communicate and communicate with
+industry peers and the public on complex engineering issues in the field of
+computer, able to write reports and design documents, make presentations,
+clearly express or respond to instructions, and have a certain international
+perspective and be able to communicate and communicate in a cross-cultural
+context.
+11. Project Management: Understand and master the management principles and
+economic decision-making methods of computer engineering projects, such as
+cost, schedule, scope, quality and risk, and be able to apply them in a
+multidisciplinary environment.
+12. Lifelong learning: have the awareness of self-learning and lifelong learning,
+can track the development of the computer field, have the ability to constantly
+learn and adapt to the development.
+附：培养目标实现矩阵
+培养目标1
+培养目标2
+培养目标3
+培养目标4
+培养目标5
+毕业要求1
+√
+10
+毕业要求2
+√
+√
+毕业要求3
+√
+√
+√
+毕业要求4
+√
+√
+毕业要求5
+√
+√
+毕业要求6
+√
+毕业要求7
+√
+毕业要求8
+√
+√
+毕业要求9
+√
+√
+毕业要求10
+√
+√
+毕业要求11
+√
+√
+毕业要求12
+√
+√
+五、专业主干课程
+面向对象程序设计，离散数学，数据库系统原理，数字逻辑与数字系
+统，计算机组成原理，数据结构，操作系统，软件工程，算法设计与分析，
+计算机网络，单片机技术，嵌入式系统，计算机系统结构。
+V．Core courses
+Object-Oriented Programming, Discrete Mathematics, Principles of Database System,
+Digital Logic and Digital System, Principles of Computer Organization, Data Structure,
+Operating System, Software Engineering, Algorithm Design and Analysis, Computer
+Network, Single-Chip Microcomputer Technology, Embedded Systems, Computer
+Architecture.
+六、基本学制：四年
+VI.Recommended length of the program：4 years
+11
+七、授予学位：工学学士
+VII. Degree: Bachelor of Engineering
+学生修满所规定的最低毕业学分，符合武汉科技大学授予学士学位规
+定，授予工学学士学位。
+八、毕业学分要求：160 学分
+课程类型
+学分要求
+课程类型
+学分要求
+1、公共课程平台
+41
+3、专业课程模块
+47.5
+公共基础课程
+28
+专业必修课程
+41.5
+通识教育课程
+必修
+7
+专业选修课程
+6
+选修
+6
+4、实践教学模块
+33
+2、学科基础平台
+32.5
+大类实践课程
+3
+大类学科基础
+课程
+必修
+9
+专业实践课程
+必修
+30
+选修
+0
+选修
+0
+专业学科基础课程
+23.5
+5、素质拓展模块
+6
+ⅥII、毕业学分要求：160 学分
+Type of courses
+Academic
+credits
+Type of courses
+Academic
+credits
+1.Common Courses
+41
+3. Specialized Courses
+47.5
+Common Basic Courses
+28
+Required Courses
+41.5
+General Education
+Courses
+Required Courses
+7
+Elective Courses
+6
+Elective Courses
+6
+4.Practicum and Internship Courses
+33
+2.General Disciplinary Courses
+32.5
+Large Category Practical Courses
+3
+Large Category
+Basic Courses
+Required Courses
+9
+Disciplinary
+Practical Courses
+Required Courses
+30
+Elective Courses
+0
+Elective Courses
+0
+Disciplinary Basic Courses
+23.5
+5. Quality Development Courses
+6
+12
+九、
+学分比例
+IX、Ratio of Credits
+1. 必修选修学分比例
+The proportion of compulsory elective credits
+类别
+学分
+占总学分比例
+必修
+148
+92.5%
+选修
+12
+7.5%
+2. 实践教学环节学分比例
+The proportion of credits in practice teaching
+类别
+学分
+占总学分比例
+实践教学环节
+实验教学学时
+11.9
+31.813%
+实践教学模块
+33
+素质拓展模块
+6
+十、毕业要求实现矩阵
+X. Graduation Realization Matrix
+课程名称
+计算机科学与技术专业毕业要求
+（1）
+（2）
+（3）
+（4）
+（5）
+（6）
+（7）
+（8）
+（9）
+（10）
+（11）
+（12）
+思想道德与法治
+√
+√
+√
+中国近现代史纲要
+√
+√
+马克思主义基本原理
+√
+√
+毛泽东思想和中国特
+色社会主义理论体系
+概论
+√
+习近平新时代中国特
+色社会主义思想概论
+√
+13
+课程名称
+计算机科学与技术专业毕业要求
+（1）
+（2）
+（3）
+（4）
+（5）
+（6）
+（7）
+（8）
+（9）
+（10）
+（11）
+（12）
+形势与政策
+√
+√
+√
+大学英语
+√
+√
+体育
+√
+军事理论
+√
+√
+军事训练
+√
+大学生心理健康教育
+√
+√
+职业生涯规划与就业
+指导
+√
+√
+√
+大学生创新创业基础
+√
+√
+高等数学A
+√
+√
+大学物理B
+√
+√
+大学物理实验B
+√
+√
+线性代数
+√
+√
+概率论与数理统计A
+√
+√
+电路与电子技术
+√
+√
+离散数学
+√
+√
+C 语言程序设计
+√
+√
+√
+面向对象程序设计
+√
+√
+√
+Java 编程技术
+√
+√
+√
+数据结构
+√
+√
+√
+计算机组成原理
+√
+√
+编译原理
+√
+√
+√
+操作系统
+√
+√
+√
+数据库系统原理
+√
+√
+√
+计算机网络
+√
+√
+√
+软件工程导论
+√
+√
+√
+计算机科学导论
+√
+√
+√
+14
+课程名称
+计算机科学与技术专业毕业要求
+（1）
+（2）
+（3）
+（4）
+（5）
+（6）
+（7）
+（8）
+（9）
+（10）
+（11）
+（12）
+数字逻辑与数字系统
+√
+√
+计算机系统结构
+√
+√
+√
+单片机技术
+√
+√
+√
+嵌入式系统
+√
+√
+√
+算法设计与分析
+√
+√
+√
+计算机视觉
+√
+√
+√
+√
+C 语言程序设计实验
+√
+√
+√
+计算机组成原理实验
+√
+√
+√
+数据结构课程设计
+√
+√
+√
+数据库系统课程设计
+√
+√
+√
+软件工程课程设计
+√
+√
+操作系统课程设计
+√
+√
+计算机网络课程设计
+√
+√
+√
+单片机技术课程设计
+√
+√
+嵌入式系统课程设计
+√
+√
+程序设计训练
+√
+√
+数据结构实践
+√
+√
+计算机系统综合实践
+√
+√
+√
+认识实习
+√
+√
+√
+生产实习
+√
+√
+√
+√
+√
+毕业实习
+√
+√
+√
+√
+√
+毕业设计(论文)
+√
+√
+√
+√
+√
+√
+创新创业实践
+√
+√
+√
+第二课堂
+√
+√
+√
+大学生劳动教育
+√
+√
+15
+十一、课程修读进程表XI.Curriculum Progress Table
+16
+十二、计算机类教学环节设置及学分分布表
+XI. Offered Course and Distribution of Academic Credits
+课程类型
+课
+程
+性
+质
+课程编
+码
+课程名称
+学
+分
+合计
+课内学时
+实践
+学时
+学
+期
+是否
+辅修
+/双
+学位
+课程
+先修
+课程/
+备注
+讲
+课
+实
+验
+上
+机
+平
+台
+公
+共
+课
+程
+平
+台
+课
+程
+公共
+基础
+课程
+必
+修
+5103001
+中国近现代史纲要
+An Outline of Modern and
+Contemporary History of China
+3
+48
+42
+0
+0
+6
+1
+5105017
+思想道德与法治
+Ideology and morality and rule
+of law
+3
+48
+42
+0
+0
+6
+2
+5101005
+毛泽东思想和中国特色社会主
+义理论体系概论
+Theoretical System of Socialism
+with Chinese Characteristics
+3
+48
+32
+0
+0
+16
+3
+5101006
+习近平新时代中国特色社会主
+义思想概论
+An Introduction to Xi Jinping
+Thought on Socialism with
+Chinese Characteristics for a
+New Era
+3
+48
+32
+0
+0
+16
+3
+5102001
+马克思主义基本原理
+Fundamentals of Marxism
+3
+48
+44
+0
+0
+4
+4
+1401010
+大学英语(一)
+College English (I)
+2
+32
+32
+0
+0
+0
+1
+1401062
+大学英语(二)
+College English (II)
+2
+32
+32
+0
+0
+0
+2
+1401011
+大学英语(三)
+College English (III)
+2
+32
+32
+0
+0
+0
+3
+1401064
+大学英语(四)
+College English (IV)
+1
+16
+16
+0
+0
+0
+4
+1501882
+体育(一)
+Physical Education(I)
+1
+26
+26
+0
+0
+0
+1
+1501883
+体育(二)
+Physical Education(II)
+1
+34
+34
+0
+0
+0
+2
+1501884
+体育(三)
+Physical Education(III)
+1
+34
+34
+0
+0
+0
+3
+1501885
+体育(四)
+Physical Education(IV)
+1
+34
+34
+0
+0
+0
+4
+5106001
+形势与政策
+World Affairs and State Policy
+2
+64
+64
+0
+0
+0
+1,2,
+3,4,
+5,6,
+7,8
+通识
+必
+2502006
+大学生心理健康教育
+Mental Health Education
+2
+32
+24
+0
+0
+8
+1
+17
+教育
+课程
+修
+2503001
+职业生涯规划与就业指导
+Career Planning and
+Employment Guidance
+1
+16
+16
+0
+0
+0
+2
+2504005
+军事理论
+Military Theory
+2
+36
+36
+0
+0
+0
+2
+8001003
+大学生创新创业基础
+Foundation of Innovation and
+Entrepreneurship for college
+students
+1
+16
+16
+0
+0
+0
+2
+2501016
+大学生劳动教育
+College student labor education
+1
+32
+2
+0
+0
+30
+1,2,
+3,4
+选
+修
+理工类
+Science and Technology
+2
+医学类
+Medicine
+人文社科类
+Humanity and Social Science
+经济管理类
+Economic and Management
+思想政治及新时代素质教育类
+Ideological
+and
+Political
+Education
+2
+美育教育类
+Art Education
+2
+学
+科
+基
+础
+平
+台
+课
+程
+计算
+机科
+学与
+技术
+专业
+学科
+基础
+课程
+必
+修
+1303004
+计算机科学导论
+Introduction to Computer Science
+1
+16
+16
+1
+1303068
+C 语言程序设计
+C Programming
+3
+48
+48
+1
+是
+0702601
+高等数学A(一)
+Advanced Mathematics A(I)
+5
+80
+80
+0
+0
+0
+1
+0702602
+高等数学A(二)
+Advanced Mathematics A(II)
+6.5
+104
+10
+4
+0
+0
+0
+2
+0703605
+大学物理B(一)
+College Physics B(I)
+2.5
+40
+40
+0
+0
+0
+2
+0703606
+大学物理B(二)
+College Physics B(II)
+2
+32
+32
+0
+0
+0
+3
+0703607
+大学物理实验B
+Experiments of College Physics
+B
+1
+24
+0
+24
+0
+0
+3
+0702103
+线性代数A
+Linear Algebra A
+3
+48
+48
+0
+0
+0
+3
+0702303
+概率论与数理统计A
+Probability and Mathematical
+Statistics(A)
+3
+48
+48
+0
+0
+0
+4
+1303096
+离散数学
+Discrete Mathematics
+3
+48
+48
+0
+0
+0
+2
+1303098
+面向对象程序设计
+Object-Oriented Programming
+2.5
+40
+32
+0
+8
+0
+2
+专
+计算
+必
+1304065
+Java 编程技术
+Java Programming
+2.5
+40
+30
+0
+1
+0
+0
+3
+18
+模
+块
+业
+课
+程
+模
+块
+机科
+学与
+技术
+专业
+必修
+课程
+修
+1302133
+数据结构
+Data Structure
+3.5
+56
+56
+0
+0
+0
+3
+是
+C 语
+言程
+序设
+计
+1303099
+数字逻辑与数字系统
+Digital Logic and Digital System
+3
+48
+40
+8
+0
+0
+3
+是
+1303100
+电路与电子技术
+Circuits and Electronics
+Technology
+2.5
+40
+32
+8
+0
+0
+3
+1302091
+编译原理
+Principles of Compiling
+3
+48
+40
+0
+8
+0
+4
+1302135
+数据库系统原理
+Principles of Database System
+3
+48
+40
+0
+8
+0
+4
+是
+1303023
+计算机组成原理
+Principles of Computer
+Composition
+3.5
+56
+56
+0
+0
+0
+4
+是
+数字
+逻辑
+与数
+字系
+统
+1302134
+操作系统
+Operating System
+2.5
+40
+40
+0
+0
+0
+5
+是
+1304062
+计算机网络
+Computer Network
+3.5
+56
+48
+8
+0
+0
+5
+是
+1303103
+单片机技术
+Single-Chip Microcomputer
+Technology
+2.5
+40
+34
+6
+0
+0
+5
+1350076
+计算机视觉
+Computer Vision
+2.5
+40
+32
+0
+8
+0
+5
+1350146
+软件工程导论
+Introduction to Software
+Engineering
+2
+32
+32
+0
+0
+0
+5
+是
+1303101
+计算机系统结构
+Computer Architecture
+2.5
+40
+40
+0
+0
+0
+6
+1303104
+嵌入式系统
+Embedded System
+2.5
+40
+34
+6
+0
+0
+6
+是
+1303105
+算法设计与分析
+Algorithm Design and Analysis
+2.5
+40
+32
+0
+8
+0
+6
+是
+专业
+选修
+课程
+选
+修
+1304046
+网络科学与工程导论
+Introduction to Network Science
+and Engineering
+2
+32
+32
+0
+0
+0
+2
+1305030
+网络空间安全导论
+Introduction to Cybersecurity
+2
+32
+32
+0
+0
+0
+2
+1304092
+Web 前端开发技术
+Web Front End Development
+Technology
+2
+32
+32
+0
+0
+0
+3
+1304095
+人工智能
+Artificial Intelligence
+2
+32
+32
+0
+0
+0
+3
+1307001
+机器学习
+Machine Learning
+2
+32
+32
+0
+0
+0
+4
+0702136
+数学建模
+Mathematical Modeling
+2
+32
+24
+0
+8
+0
+5
+19
+1302144
+数据库应用技术
+Database Application
+Technology
+2
+32
+28
+0
+4
+0
+5
+1303106
+移动应用开发
+Development of Mobile
+Application
+2
+32
+24
+8
+0
+0
+5
+1303107
+数值计算基础
+Basics of Numerical Calculation
+2
+32
+32
+0
+0
+0
+5
+1303108
+图像处理
+Image Processing
+2
+32
+24
+0
+8
+0
+5
+1304090
+知识图谱技术与应用
+Knowledge graph technique and
+application
+2
+32
+32
+0
+0
+0
+5
+1305040
+软件安全
+Software Security
+2
+32
+32
+0
+0
+0
+5
+1302139
+Java EE 架构
+Java EE Architecture
+2
+32
+32
+0
+0
+0
+6
+1302140
+数据挖掘
+Data Mining
+2
+32
+32
+0
+0
+0
+6
+1302145
+Linux 内核与程序设计
+Linux Kernel and Programming
+2
+32
+32
+0
+0
+0
+6
+1303095
+虚拟现实与仿真
+Virtual Reality and Simulation
+2
+32
+24
+8
+0
+0
+6
+1303102
+接口与通讯技术
+Interface and Communication
+Technology
+2.5
+40
+34
+6
+0
+0
+6
+1303109
+专业英语
+Subject-based English
+2
+32
+32
+0
+0
+0
+6
+1304070
+大数据技术原理与应用
+Big Data Technology and
+Applications
+2
+32
+26
+0
+6
+0
+6
+1304071
+移动互联网
+Mobile Internet
+2
+32
+32
+0
+0
+0
+6
+1305017
+信息内容安全
+Information content Security
+2
+32
+24
+0
+8
+0
+6
+1304093
+动手学深度学习
+Hands-on Deep Learning
+2
+32
+32
+0
+0
+0
+3
+1305020
+信息隐藏
+Information Hiding
+2
+32
+24
+0
+8
+0
+5
+1305033
+信息论与编码
+Information Theory and Coding
+2
+32
+32
+0
+0
+0
+5
+1305045
+可编程网络技术与安全
+Programmable Network
+Technology and Security
+2
+32
+32
+0
+0
+0
+5
+实
+践
+教
+学
+模
+块
+计算
+机科
+学与
+技术
+专业
+实践
+课程
+必
+修
+1303008
+C 语言程序设计实验
+Experiments in C Programming
+1
+24
+0
+0
+2
+4
+0
+1
+2504006
+军事训练
+Military Training
+2
+112
+0
+0
+0
+112
+1
+1303015
+程序设计训练
+Advanced Training for
+Programming Design
+1
+1 周
+0
+1
+周
+0
+0
+3
+20
+1302006
+数据结构实践
+Data Structure Practice
+1
+1 周
+0
+1
+周
+0
+0
+4
+1302034
+数据结构课程设计
+Course Project in Data Structure
+1
+1 周
+0
+0
+0
+1 周
+4
+1303009
+计算机组成原理实验
+Experiments in Principles of
+Computer Organization
+1
+24
+0
+24
+0
+0
+4
+1305025
+认识实习
+Cognition Practice
+1
+1 周
+0
+0
+0
+1 周
+4
+是
+1302132
+数据库系统课程设计
+Course Project in Database
+System
+1
+1 周
+0
+0
+0
+1 周
+5
+1302122
+操作系统课程设计
+Course Project in Operating
+System
+1
+1 周
+0
+0
+0
+1 周
+6
+1302131
+软件工程课程设计
+Course Project in Software
+Engineering
+1
+1 周
+0
+0
+0
+1 周
+6
+1303067
+单片机技术课程设计
+Course Project in Single-Chip
+Microcomputer Technology
+1
+1 周
+0
+0
+0
+1 周
+6
+1304022
+计算机网络课程设计
+Course Project in Computer
+Network
+1
+1 周
+0
+0
+0
+1 周
+6
+1303006
+计算机系统综合实践
+Comprehensive Practice in
+Computer System
+1
+1 周
+0
+0
+0
+1 周
+7
+1303065
+嵌入式系统课程设计
+Course Project in Embedded
+System
+1
+1 周
+0
+0
+0
+1 周
+7
+1303097
+生产实习
+Production Practice
+2
+2 周
+0
+0
+0
+2 周
+7
+是
+1303055
+毕业实习
+Pre-graduation Internship
+2
+2 周
+0
+0
+0
+2 周
+8
+1303057
+毕业设计(论文)
+Undergraduate Project(Thesis)
+14
+14
+周
+0
+0
+0
+14
+周
+8
+是
+素
+质
+拓
+展
+模
+块
+创新创
+业教育
+必
+修
+创新创业实践3 学分
+Innovation Practices 3 Academic Credits
+第二
+课堂
+第二课堂3 学分
+Second Classroom 3 Academic Credits
+21
+十三、教学进程安排表
+ⅩⅢ.Teaching Progress Table
+符号说明：
+1、♀入学前机动2、⊙入学教育3、★军训4、□理论教学5、√机动时间6、●考试7、×课程设计8、Ε专业实验或实习9、—假期
+10、▲学年论文11、Ｇ技能训练12、※ 毕业设计（论文）13、┼毕业鉴定14、＃毕业实习15、Ｓ写生16、∕生产实习(金工实习)
+17、Τ教材教法18、☆教育实习19、○技能教育实习20、◎专题讲座21、◆公益劳动22、△社会调查23、╬认识实习
+学期
+周次
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+1
+♀
+♀
+⊙★
+★
+★
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+●
+2
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+●
+3
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+●
+4
+╬
+×
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+●
+5
+×
+×
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+●
+6
+×
+×
+×
+×
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+●
+7
+∕
+∕
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+□
+×
+●
+8
+＃
+＃
+※
+※
+※
+※
+※
+※
+※
+※
+※
+※
+※
+※
+※
+※
+┼
+√
+√
