@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# 环境变量（含 API 密钥）
+.env
+
+# Chroma 向量数据库
+chroma_data/
+
+# QQ 机器人会话数据
+session_data/
+
+# 日志
+*.log
+app_output.log
+
+# 原始数据
+data/raw/
+
+# 临时文件
+api_test.txt
+rag_result.txt
+chroma_info.txt
+
+# 项目工具
+.ai-skills/
+.ai-workflow/
+.praxis/
+.teach-me-skill/
+.superpowers/
+
+# 压缩包
+*.zip
+*.rar
+*.7z
+
+# 操作系统
+Thumbs.db
+.DS_Store
+
+# IDE
+.vscode/
+.idea/

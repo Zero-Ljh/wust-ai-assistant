@@ -9,3 +9,4 @@ PyMuPDF==1.24.0
 bs4==0.0.2
 lxml==5.2.0
 openai==1.0.0
+qg-botsdk>=4.3.0
