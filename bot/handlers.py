@@ -50,21 +50,39 @@ class MessageHandler:
         self.sessions = SessionManager()
         self.memory = UserMemory()
 
-    def _is_followup(self, content: str, session) -> bool:
-        """判断是否为追问（同一话题的延续）。"""
+    def _detect_topic_shift(self, content: str, session) -> bool:
+        """用 LLM 判断：是否是新话题？返回 True 表示需要重新查资料。
+
+        取代之前的 _is_followup() 关键词匹配——让 LLM 自己判断，
+        避免"奖学金"跟在"转专业"后面被当成追问。
+        """
         if not session.messages:
-            return False
-        # 追问关键词：短查询或包含这些词说明是在接话
-        follow_up_keywords = (
-            "详细", "具体", "还有", "然后", "继续",
-            "还有吗", "再说", "看看", "原文", "文件",
-            "发文件", "展开", "说说", "那", "去年",
-            "今年", "上次", "呢", "准备", "什么",
-            "怎么", "比如", "比方", "哪些", "哪个",
+            return True  # 没有历史 → 新话题
+
+        # 取最近的几条消息作为对话背景
+        recent = []
+        for m in session.messages[-4:]:
+            role = "学弟" if m["role"] == "user" else "学长"
+            recent.append(f"{role}: {m['content'][:80]}")
+        history = "\n".join(recent)
+
+        prompt = (
+            f"【最近对话】\n{history}\n\n"
+            f"【最新消息】\n{content}\n\n"
+            f"判断这条最新消息是：\n"
+            f"A. 同一话题的延续，或闲聊、感谢、告别\n"
+            f"B. 全新的问题，需要重新查资料\n"
+            f"请直接回答 A 或 B。"
         )
-        is_short = len(content) < 15
-        has_follow_up = any(kw in content for kw in follow_up_keywords)
-        return is_short or has_follow_up
+
+        try:
+            resp = self.llm.ask(prompt)
+            is_new = "B" in resp
+            logger.info("话题检测: new=%s resp=%s", is_new, resp[:30])
+            return is_new
+        except Exception as e:
+            logger.warning("话题检测调用失败，默认重新路由: %s", e)
+            return True  # 保底：重新路由
 
     def _build_new_topic_messages(self, content: str, session=None) -> tuple[list[dict], list[dict]]:
         """为新问题构建 messages 数组。
@@ -117,22 +135,23 @@ class MessageHandler:
         # 注入用户记忆到 system prompt
         user_info_prompt = self.memory.to_prompt(user_key)
 
-        # 判断是追问还是新话题
-        if self._is_followup(content, session) and session.messages:
+        # 用 LLM 判断是新话题还是同一话题的延续
+        is_new_topic = self._detect_topic_shift(content, session)
+        if not is_new_topic and session.messages:
             messages = session.messages.copy()
             # 更新第一条 system prompt，注入用户信息
             if user_info_prompt and messages[0]["role"] == "system":
                 messages[0]["content"] = _SYSTEM_PROMPT + "\n\n" + user_info_prompt
             messages.append({"role": "user", "content": content})
             docs = session.context_docs
-            logger.info("追问模式，当前消息数: %d", len(messages))
+            logger.info("延续话题，保持上下文")
         else:
             messages, docs = self._build_new_topic_messages(content, session)
             # 注入用户信息到 system prompt
             if user_info_prompt and messages[0]["role"] == "system":
                 messages[0]["content"] = _SYSTEM_PROMPT + "\n\n" + user_info_prompt
             self.sessions.set_context(user_key, docs)
-            logger.info("新话题（带上下文），路由完成")
+            logger.info("新话题/路由完成，docs=%d", len(docs))
 
         image_marker = None  # 初始化图片标记
 
