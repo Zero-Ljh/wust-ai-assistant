@@ -1,0 +1,2 @@
+[Error] 招生就业: Client error '404 Not Found' for url 'https://jsjkx.wust.edu.cn/zsjy/zsxx.htm'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404

@@ -77,8 +77,10 @@ class MessageHandler:
 
         try:
             resp = self.llm.ask(prompt)
-            is_new = "B" in resp
-            logger.info("话题检测: new=%s resp=%s", is_new, resp[:30])
+            # 取第一个出现的 A 或 B
+            match = re.search(r"[AB]", resp)
+            is_new = match and match.group() == "B"
+            logger.info("话题检测: new=%s resp=%s", is_new, resp[:40])
             return is_new
         except Exception as e:
             logger.warning("话题检测调用失败，默认重新路由: %s", e)

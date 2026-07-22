@@ -1,0 +1,2 @@
+[Error] 学院领导: Client error '404 Not Found' for url 'https://jsjkx.wust.edu.cn/xygk/xyld.htm'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
