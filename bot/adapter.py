@@ -1,7 +1,11 @@
 """QQ 机器人适配器 — 封装 qg_botsdk 生命周期。"""
 
 import asyncio
+import ipaddress
 import logging
+import socket
+from pathlib import Path
+from urllib.parse import urlparse
 
 from qg_botsdk import BOT, Model
 
@@ -11,18 +15,31 @@ logger = logging.getLogger(__name__)
 
 
 class _ReplyHelper:
-    """多段消息回复助手。
-
-    第一条用被动回复（data.reply），后续用主动发送 API，避免 QQ 去重拦截。
-    """
+    """多段消息回复助手，支持文字、文件和图片发送。"""
 
     def __init__(self, data, api, target: dict):
         self.data = data
         self.api = api
-        self.target = target  # {"type": "private", "user_openid": "xxx"}
+        self.target = target
         self._first = True
 
-    async def __call__(self, content: str):
+    async def __call__(self, content: str = "", file_path: str = "", image_url: str = ""):
+        """支持三种调用：
+        reply_func(content="文字")                    → 发文字
+        reply_func(content="标题", file_path="a.pdf") → 发文件
+        reply_func(content="标题", image_url="url")   → 发网络图片
+        """
+
+        if file_path:
+            try:
+                await self._send_file(content, file_path)
+            except Exception as e:
+                logger.error("发文件异常: %s", e, exc_info=True)
+            return
+        if image_url:
+            await self._send_image(content, image_url)
+            return
+
         if self._first:
             self._first = False
             await self.data.reply(content=content)
@@ -38,6 +55,192 @@ class _ReplyHelper:
             await self.api.send_group_msg(group_openid=t["group_openid"], content=content)
         elif t["type"] == "guild":
             await self.api.send_msg(channel_id=t["channel_id"], content=content)
+
+    async def _send_image(self, text: str, image_url: str):
+        """下载网络图片 → base64 → 上传到 QQ → 发送。
+
+        注意：文本消息可能已经通过 data.reply() 发出去了（_send_split 已消费 _first），
+        所以这里所有的回复都用 _send_active() 主动发送，不再使用 data.reply()。
+        """
+        import httpx, base64
+
+        t = self.target
+
+        # 1. 校验 URL（SSRF 防护）
+        parsed = urlparse(image_url)
+        if parsed.hostname is None:
+            await self._send_active(f"{text}\n（图片地址无效）")
+            return
+        try:
+            addrs = socket.getaddrinfo(parsed.hostname, 80)
+            resolved_ips = [addr[4][0] for addr in addrs]
+        except Exception:
+            await self._send_active(f"{text}\n（图片地址无效）")
+            return
+        logger.info("图片 URL 解析结果: host=%s ips=%s", parsed.hostname, resolved_ips)
+        for ip_str in resolved_ips:
+            try:
+                ip = ipaddress.ip_address(ip_str)
+                if ip.is_loopback or ip.is_private or ip.is_link_local or ip.is_multicast or ip.is_unspecified:
+                    logger.warning("SSRF 拦截: %s → %s (%s)", parsed.hostname, ip_str, "回环" if ip.is_loopback else "内网" if ip.is_private else "链路本地" if ip.is_link_local else "组播" if ip.is_multicast else "未指定")
+                    await self._send_active(f"{text}\n（图片地址无效）")
+                    return
+            except ValueError:
+                logger.warning("IP 解析失败: %s", ip_str)
+                await self._send_active(f"{text}\n（图片地址无效）")
+                return
+
+        # 2. 下载图片（加 Referer 防盗链）
+        try:
+            img_resp = httpx.get(
+                image_url,
+                headers={
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                    "Referer": f"{parsed.scheme}://{parsed.hostname}/",
+                },
+                follow_redirects=False,
+                timeout=15,
+            )
+            if img_resp.status_code != 200:
+                await self._send_active(f"{text}\n（图片下载失败）")
+                return
+            img_data = img_resp.content
+        except Exception as e:
+            logger.error("图片下载失败: %s", e)
+            await self._send_active(f"{text}\n（图片下载失败）")
+            return
+
+        # 3. base64 编码上传到 QQ
+        b64 = base64.b64encode(img_data).decode()
+        try:
+            if t["type"] == "private":
+                resp = await self.api.upload_media(
+                    file_type=1, url="", srv_send_msg=False,
+                    file_data=b64, user_openid=t["user_openid"],
+                )
+            elif t["type"] == "group":
+                resp = await self.api.upload_media(
+                    file_type=1, url="", srv_send_msg=False,
+                    file_data=b64, group_openid=t["group_openid"],
+                )
+            else:
+                await self._send_active("频道暂不支持发图")
+                return
+        except Exception as e:
+            logger.error("图片上传到QQ失败: %s", e)
+            await self._send_active(f"{text}\n（图片上传失败）")
+            return
+
+        # 4. 发送图片（用主动发送，因为 data.reply() 可能已被消费）
+        file_info = getattr(resp, "data", None) or resp
+        if hasattr(file_info, "file_info"):
+            file_info = file_info.file_info
+        if file_info:
+            try:
+                if t["type"] == "private":
+                    await self.api.send_qq_dm(
+                        user_openid=t["user_openid"],
+                        content=text,
+                        media_file_info=file_info,
+                    )
+                elif t["type"] == "group":
+                    await self.api.send_group_msg(
+                        group_openid=t["group_openid"],
+                        content=text,
+                        media_file_info=file_info,
+                    )
+            except Exception as e:
+                logger.error("图片发送失败: %s", e)
+                await self._send_active(f"{text}\n（图片发送失败）")
+        else:
+            await self._send_active(f"{text}\n（图片发送失败）")
+
+    async def _send_file(self, text: str, file_path: str):
+        """上传并发送本地文件（通过 base64 + 直调 QQ API 传文件名）。"""
+        import base64, httpx
+        from config.settings import settings
+
+        path = Path(file_path)
+        if not path.exists():
+            logger.warning("文件不存在: %s", file_path)
+            await self._send_active(f"{text}\n（文件没找到: {path.name}）")
+            return
+
+        filename = path.name
+        ext = path.suffix.lower()
+        file_type = 4
+        if ext in (".png", ".jpg", ".jpeg", ".gif", ".webp"):
+            file_type = 1
+        elif ext in (".mp4", ".mov", ".avi"):
+            file_type = 2
+
+        # base64 编码
+        try:
+            with open(path, "rb") as f:
+                b64 = base64.b64encode(f.read()).decode()
+        except Exception as e:
+            logger.error("文件读取失败: %s", e)
+            await self._send_active(f"{text}\n（文件读取失败）")
+            return
+
+        t = self.target
+        bot_url = "https://api.sgroup.qq.com"
+
+        # 从 SDK 的 session 拿认证头（QQBot access_token）
+        session_headers = self.api._session._session.headers
+        headers = dict(session_headers)
+        headers["Content-Type"] = "application/json"
+
+        # 上传文件（加 file_name 参数让 QQ 保留原名）
+        payload = {
+            "file_type": file_type,
+            "url": "",
+            "srv_send_msg": False,
+            "file_data": b64,
+            "file_name": filename,
+        }
+        logger.info("_send_file: 开始上传, filename=%s, file_size=%d", filename, len(b64))
+        try:
+            if t["type"] == "private":
+                file_url = f"{bot_url}/v2/users/{t['user_openid']}/files"
+            elif t["type"] == "group":
+                file_url = f"{bot_url}/v2/groups/{t['group_openid']}/files"
+            else:
+                await self._send_active("频道暂不支持发文件")
+                return
+
+            logger.info("_send_file: 上传 URL=%s, headers_keys=%s", file_url[:50], list(headers.keys()))
+            async with httpx.AsyncClient() as client:
+                resp = await client.post(file_url, json=payload, headers=headers, timeout=30)
+                data = resp.json()
+                logger.info("_send_file: QQ API 返回 status=%d, data=%s", resp.status_code, str(data)[:200])
+        except Exception as e:
+            logger.error("文件上传失败: %s", e)
+            await self._send_active('文件上传失败了 😅')
+            return
+
+        # 获取 file_info 并发消息
+        file_info = data.get("file_info") or data.get("data", {}).get("file_info", "")
+        if file_info:
+            try:
+                if t["type"] == "private":
+                    await self.api.send_qq_dm(
+                        user_openid=t["user_openid"],
+                        content=f"📎 {filename}",
+                        media_file_info=file_info,
+                    )
+                elif t["type"] == "group":
+                    await self.api.send_group_msg(
+                        group_openid=t["group_openid"],
+                        content=f"📎 {filename}",
+                        media_file_info=file_info,
+                    )
+            except Exception as e:
+                logger.error("文件发送失败: %s", e)
+                await self._send_active('文件发送失败了 😅')
+        else:
+            logger.warning("上传未返回 file_info: %s", data)
+            await self._send_active('文件发送失败了 😅')
 
 
 class QQBotAdapter:
