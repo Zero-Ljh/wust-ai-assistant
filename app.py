@@ -53,7 +53,6 @@ if __name__ == "__main__":
         port=8001,
         reload=reload_enabled,
         reload_excludes=[
-            "chroma_data/*",
             ".git/*",
             "__pycache__/*",
             ".superpowers/*",

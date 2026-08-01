@@ -1,7 +1,7 @@
 # 武科大 AI 助手
 
 ## 项目概述
-武科大 AI 助手是一个面向武汉科技大学师生的智能问答机器人，通过 QQ 群/私聊提供服务。采用 RAG（检索增强生成）架构，后端 Python FastAPI，向量数据库 Chroma，嵌入模型 BGE-M3，大模型 DeepSeek V4 Flash API，QQ 机器人基于官方 OpenAPI v2。
+武科大 AI 助手是一个面向武汉科技大学师生的智能问答机器人，通过 QQ 群/私聊提供服务。采用 LLM 路由 + RAG 架构，后端 Python FastAPI，LLM 为 DeepSeek V4 Flash API，QQ 机器人基于官方 OpenAPI v2。
 
 ## 目录结构
 ```
@@ -34,6 +34,6 @@ wust助手/
 5. 所有 API 密钥存 `.env`，不提交
 
 ## 技术栈
-- Python 3.10+, FastAPI, Chroma, BGE-M3 (sentence-transformers)
+- Python 3.10+, FastAPI
 - DeepSeek V4 Flash API, qg_botsdk (QQ Official API v2)
 - 不使用任何需要付费授权的库

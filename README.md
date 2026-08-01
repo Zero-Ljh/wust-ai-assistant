@@ -97,7 +97,7 @@ python app.py
 # 热重载
 RELOAD=1 python app.py
 # 或
-uvicorn app:app --reload --port 8001 --reload-exclude chroma_data --reload-exclude data
+uvicorn app:app --reload --port 8001 --reload-exclude data
 ```
 
 ## 功能详解
@@ -154,8 +154,6 @@ wust助手/
 │   ├── file_router.py     # LLM A：256 文件索引路由
 │   ├── retriever.py       # 检索器（LLM 路由模式）
 │   ├── llm.py             # LLM B：System Prompt + API 封装
-│   ├── chroma_client.py   # Chroma 向量数据库客户端（保留兼容）
-│   └── embedder.py        # BGE-M3 嵌入模型
 ├── config/
 │   ├── settings.py        # Pydantic 配置（.env 加载）
 │   └── prompts/           # Prompt 模板
@@ -180,8 +178,6 @@ wust助手/
 | `fastapi + uvicorn` | Web 服务 + 生命周期管理 |
 | `openai` | DeepSeek V4 Flash API 调用 |
 | `httpx` | 图片下载 + QQ API 直调 |
-| `chromadb` | 向量数据库（保留兼容） |
-| `sentence-transformers` | BGE-M3 嵌入（保留兼容） |
 | `PyMuPDF` | PDF 文件内容提取 |
 | `python-dotenv` | .env 配置加载 |
 
