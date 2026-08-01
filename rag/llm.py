@@ -2,6 +2,7 @@ from openai import OpenAI
 
 from config.settings import settings
 from bot.qq_emoji import PROMPT_REFERENCE
+from config.prompts.qa_prompt import CITATION_RULES
 
 
 class LLMInvoker:
@@ -30,6 +31,33 @@ class LLMInvoker:
             max_tokens=1024,
         )
         return resp.choices[0].message.content
+
+    def verify_answer(self, question: str, context: str, answer: str) -> tuple[str, str | None]:
+        """回答事实自检。返回 (status, corrected)。
+
+        status: "PASS" 全部可溯源 | "FIX" 已修正（corrected 为修正版）
+                | "FAIL" 无法核对
+        """
+        from config.prompts.qa_prompt import VERIFY_PROMPT
+
+        prompt = VERIFY_PROMPT.format(context=context, question=question, answer=answer)
+        try:
+            resp = self.client.chat.completions.create(
+                model=self.model,
+                messages=[{"role": "user", "content": prompt}],
+                temperature=0.0,
+                max_tokens=1024,
+            )
+            result = (resp.choices[0].message.content or "").strip()
+        except Exception:
+            return "FAIL", None
+
+        if result.startswith("PASS"):
+            return "PASS", None
+        if result.startswith("FIX"):
+            corrected = result[3:].strip()
+            return "FIX", corrected or None
+        return "FAIL", None
 
 
 # ── System Prompt 组成 ──
@@ -126,4 +154,4 @@ _SYSTEM_TAIL = """\
 你正在QQ上回复一个大一新生。按上面的节奏聊。"""
 
 # 合并为完整 system prompt
-_SYSTEM_PROMPT = _SYSTEM_HEAD + PROMPT_REFERENCE + "\n\n" + _SYSTEM_TAIL
+_SYSTEM_PROMPT = _SYSTEM_HEAD + PROMPT_REFERENCE + "\n\n" + CITATION_RULES + "\n\n" + _SYSTEM_TAIL
