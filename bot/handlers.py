@@ -1,13 +1,14 @@
-"""QQ 消息处理 — 用 messages 数组构建多轮对话，支持记忆和文件参考。"""
+"""QQ 消息处理 — 话题检测 → 路由/延续 → 动态组装 → 回答 → 自检 → 净化入库。"""
 
 import logging
 import re
 from pathlib import Path
 
 from rag.retriever import LlmFileRetriever
-from rag.llm import LLMInvoker, _SYSTEM_PROMPT
-from bot.session import SessionManager
+from rag.llm import LLMInvoker
+from bot.session import SessionManager, SUMMARY_PROMPT
 from bot.user_memory import UserMemory
+from config.settings import settings
 
 logger = logging.getLogger(__name__)
 
@@ -21,15 +22,13 @@ def _safe_resolve_path(src_path: str) -> Path | None:
     p = Path(src_path)
     if not p.is_absolute():
         p = KNOWLEDGE_ROOT / p
-    p = p.resolve()  # 解析 .. 和符号链接
-    # 检查是否在 knowledge/ 目录下
+    p = p.resolve()
     knowledge_root = KNOWLEDGE_ROOT.resolve()
     try:
         p.relative_to(knowledge_root)
     except ValueError:
         logger.warning("路径穿越拦截: %s", p)
         return None
-    # 检查扩展名
     if p.suffix.lower() not in ALLOWED_EXTENSIONS:
         logger.warning("不允许的文件类型: %s", p.suffix)
         return None
@@ -40,9 +39,10 @@ def _safe_resolve_path(src_path: str) -> Path | None:
 
 
 class MessageHandler:
-    """消息处理器：用完整 messages 数组构建多轮对话。"""
+    """消息处理器：多轮对话 + 文件参考 + 事实自检。"""
 
     MAX_SEGMENT_LEN = 150
+    HISTORY_EXTRA_ROUNDS = 2  # 话题切换时保留的最近原文轮数
 
     def __init__(self):
         self.retriever = LlmFileRetriever()
@@ -50,20 +50,16 @@ class MessageHandler:
         self.sessions = SessionManager()
         self.memory = UserMemory()
 
+    # ── 话题检测（独立调用，质量优先） ──
+
     def _detect_topic_shift(self, content: str, session) -> bool:
-        """用 LLM 判断：是否是新话题？返回 True 表示需要重新查资料。
-
-        取代之前的 _is_followup() 关键词匹配——让 LLM 自己判断，
-        避免"奖学金"跟在"转专业"后面被当成追问。
-        """
-        if not session.messages:
-            return True  # 没有历史 → 新话题
-
-        # 取最近的几条消息作为对话背景
+        if not session.history:
+            return True
         recent = []
-        for m in session.messages[-4:]:
+        for m in session.history[-4:]:
             role = "学弟" if m["role"] == "user" else "学长"
-            recent.append(f"{role}: {m['content'][:80]}")
+            text = f"[{m['sender']}] {m['content'][:80]}" if m.get("sender") else m["content"][:80]
+            recent.append(f"{role}: {text}")
         history = "\n".join(recent)
 
         prompt = (
@@ -74,132 +70,122 @@ class MessageHandler:
             f"B. 全新的问题，需要重新查资料\n"
             f"请直接回答 A 或 B。"
         )
-
         try:
             resp = self.llm.ask(prompt)
-            # 取第一个出现的 A 或 B
             match = re.search(r"[AB]", resp)
             is_new = match and match.group() == "B"
-            logger.info("话题检测: new=%s resp=%s", is_new, resp[:40])
+            logger.info("话题检测: new=%s resp=%s", is_new, (resp or "")[:40])
             return is_new
         except Exception as e:
             logger.warning("话题检测调用失败，默认重新路由: %s", e)
-            return True  # 保底：重新路由
+            return True
 
-    def _build_new_topic_messages(self, content: str, session=None) -> tuple[list[dict], list[dict]]:
-        """为新问题构建 messages 数组。
+    # ── 话题压缩 ──
 
-        关键设计：保留历史 messages 作为完整对话记录，只替换参考信息。
-        这样模型能看到自己前面说过什么，不会牛头不对马嘴。
-        """
-        # 路由时带上对话背景
-        routing_query = content
-        if session and session.messages:
-            last = session.messages[-3:]
-            hints = [m["content"][:60] for m in last if m["role"] in ("user", "assistant")]
-            routing_query = "[对话] " + " | ".join(hints) + " | [问] " + content
-
-        docs = self.retriever.retrieve(routing_query)
-
-        # 构建新的 user message（把所有参考信息都放进去）
-        if docs:
-            parts = []
-            for i, doc in enumerate(docs, 1):
-                source = doc["metadata"].get("source", "未知")
-                text = doc["text"]
-                parts.append(f"【来源 {i}】{source}\n{text}")
-            new_user_msg = (
-                f"【参考信息】\n"
-                f"以下是我从相关源文件翻出来的内容，只能用它来回答，不能靠自己知道的信息补充：\n\n"
-                + "\n\n---\n\n".join(parts) +
-                f"\n\n【问题】\n{content}"
-            )
-        else:
-            docs = []
-            new_user_msg = content
-
-        # 构建完整 messages：system + 历史对话（不含旧 system）+ 新 user message
-        messages = [{"role": "system", "content": _SYSTEM_PROMPT}]
-
-        if session and session.messages:
-            # 保留所有历史 user/assistant 消息，让模型看到自己说过什么
-            for m in session.messages[1:]:  # 跳过旧的 system
-                if m["role"] in ("user", "assistant"):
-                    messages.append(m)
-
-        messages.append({"role": "user", "content": new_user_msg})
-        return messages, docs
-
-    async def _process(self, user_key: str, content: str, reply_func) -> str:
-        """核心处理：构建 messages → 调 LLM → 发回答 → 存记忆 + 用户画像。"""
+    def _compress_old_topic(self, user_key: str):
+        """把旧话题历史压缩为滚动摘要，保留最近 2 轮原文。"""
         session = self.sessions.get_or_create(user_key)
+        if not session.history:
+            return
+        old = session.history[:-self.HISTORY_EXTRA_ROUNDS * 2]
+        if not old:
+            return
+        history_text = "\n".join(
+            f"{'学弟' if m['role'] == 'user' else '学长'}: {m['content'][:100]}"
+            for m in old
+        )
+        try:
+            summary = self.llm.ask(SUMMARY_PROMPT + "\n" + history_text).strip()
+            if summary:
+                prev = session.summary
+                session.summary = (prev + "\n" + summary) if prev else summary
+                session.history = session.history[-self.HISTORY_EXTRA_ROUNDS * 2:]
+                logger.info("话题切换：旧话题已压缩为摘要")
+        except Exception as e:
+            logger.warning("话题压缩失败: %s", e)
 
-        # 注入用户记忆到 system prompt
+    # ── 核心处理 ──
+
+    async def _process(self, user_key: str, content: str, reply_func, sender: str | None = None):
+        session = self.sessions.get_or_create(user_key)
         user_info_prompt = self.memory.to_prompt(user_key)
 
-        # 用 LLM 判断是新话题还是同一话题的延续
+        # 1. 话题检测
         is_new_topic = self._detect_topic_shift(content, session)
-        if not is_new_topic and session.messages:
-            messages = session.messages.copy()
-            # 更新第一条 system prompt，注入用户信息
-            if user_info_prompt and messages[0]["role"] == "system":
-                messages[0]["content"] = _SYSTEM_PROMPT + "\n\n" + user_info_prompt
-            messages.append({"role": "user", "content": content})
-            docs = session.context_docs
-            logger.info("延续话题，保持上下文")
-        else:
-            messages, docs = self._build_new_topic_messages(content, session)
-            # 注入用户信息到 system prompt
-            if user_info_prompt and messages[0]["role"] == "system":
-                messages[0]["content"] = _SYSTEM_PROMPT + "\n\n" + user_info_prompt
+        if is_new_topic:
+            self._compress_old_topic(user_key)
+
+        # 2. 路由 / 延续
+        if is_new_topic:
+            docs = self.retriever.retrieve(content)
             self.sessions.set_context(user_key, docs)
-            logger.info("新话题/路由完成，docs=%d", len(docs))
+            logger.info("新话题路由完成，docs=%d", len(docs))
+        else:
+            docs = session.context_docs
+            logger.info("延续话题，复用上下文 docs=%d", len(docs))
 
-        image_marker = None  # 初始化图片标记
-
-        # 调 LLM
+        # 3. 动态组装 + 回答
+        messages = self.sessions.build_messages(
+            user_key, content, docs, user_info_prompt,
+            max_chars=settings.max_context_chars,
+        )
         try:
             answer = self.llm.ask_messages(messages)
         except Exception as e:
             logger.error("LLM 调用失败: %s", e)
             answer = '抱歉，我这边出了点问题，稍后再试试 😅'
 
-        # 检查 LLM 是否要求发图片 [IMAGE: 关键词]
-        image_marker = re.search(r'\[IMAGE:\s*(.+?)\]', answer)
+        # 4. [READ:] 超长文件分级（最多补 1 轮）
+        read_marker = re.search(r"\[READ:\s*(.+?)#(.+?)\]", answer)
+        if read_marker:
+            src, sec = read_marker.group(1).strip(), read_marker.group(2).strip()
+            sec_content = self.retriever.read_section(src, sec)
+            if sec_content:
+                answer = re.sub(r"\s*\[READ:[^\]]*\]", "", answer)
+                messages.append({"role": "user", "content": f"【章节内容】{src} / {sec}\n{sec_content}\n\n请基于以上章节内容重新回答。"})
+                try:
+                    answer = self.llm.ask_messages(messages)
+                except Exception as e:
+                    logger.error("[READ:] 补答失败: %s", e)
+
+        # 5. 图片/文件标记提取
+        image_marker = re.search(r"\[IMAGE:\s*(.+?)\]", answer)
         if image_marker:
             query = image_marker.group(1).strip()
-            answer = re.sub(r'\s*\[IMAGE:\s*.+?\]', '', answer)
-            logger.info("LLM 触发搜图: %s", query)
-
-        # 检查 LLM 是否要求发文件 [FILE]
-        file_marker = bool(re.search(r'\[FILE\]', answer))
+            answer = re.sub(r"\s*\[IMAGE:\s*.+?\]", "", answer)
+        file_marker = bool(re.search(r"\[FILE\]", answer))
         if file_marker:
-            answer = re.sub(r'\s*\[FILE\]', '', answer)
-            logger.info("LLM 触发发文件")
+            answer = re.sub(r"\s*\[FILE\]", "", answer)
 
-        # 从用户消息中提取个人信息
+        # 6. 事实自检（有参考信息才做）
+        if docs:
+            context_str = "\n\n".join(
+                f"【来源 {i}】{d['metadata'].get('source', '')}\n{d['text'][:4000]}"
+                for i, d in enumerate(docs, 1)
+            )
+            try:
+                status, corrected = self.llm.verify_answer(content, context_str, answer)
+                if status == "FIX" and corrected:
+                    logger.info("自检修正（verification: fixed）")
+                    answer = corrected
+                else:
+                    logger.info("自检结果: %s", status)
+            except Exception as e:
+                logger.warning("自检调用失败: %s", e)
+
+        # 7. 用户信息提取 + 话题记录
         extracted = self.memory.extract_from_message(user_key, content)
         if extracted:
             self.memory.update(user_key, extracted)
-            logger.info("从对话中提取到用户信息: %s", extracted)
+        self.memory.add_topic(user_key, content[:30])
 
-        # 记录聊过的话题
-        first_user_msg = ""
-        for m in messages:
-            if m["role"] == "user":
-                first_user_msg = m["content"]
-                break
-        # 用用户问题中的关键词作为话题
-        topic = content[:30]
-        self.memory.add_topic(user_key, topic)
+        # 8. 净化入库
+        self.sessions.append_history(user_key, "user", content, sender=sender)
+        self.sessions.append_history(user_key, "assistant", answer, sender=None)
+        self.sessions.save_all()
 
-        # 存记忆：追加用户提问和助手回答
-        self.sessions.set_messages(user_key, messages + [{"role": "assistant", "content": answer}])
-
-        # 拆条发送文字回答
+        # 9. 发送
         await self._send_split(answer, reply_func)
-
-        # 如果有图片/文件请求，在文字之后额外发送
         if image_marker:
             from bot.image_search import search_images
             urls = search_images(query, max_results=1)
@@ -209,38 +195,34 @@ class MessageHandler:
                 await reply_func(content='没搜到，要不你自己搜搜看 😂')
 
         if file_marker:
-            logger.info("发文件流程: source_files=%s, count=%d", session.source_files[:1] if session.source_files else [], len(session.source_files))
-            if not session.source_files:
-                # 追问时当前消息可能没有关键词，用历史第一条用户消息路由
-                route_query = content
-                for m in reversed(session.messages):
-                    if m["role"] == "user":
-                        first_msg = m["content"]
-                        if "【问题】" in first_msg:
-                            first_msg = first_msg.split("【问题】")[-1].strip()
-                        route_query = first_msg
-                        break
-                logger.info("重路由查询: %s", route_query[:40])
-                docs = self.retriever.retrieve(route_query)
-                if docs:
-                    self.sessions.set_context(user_key, docs)
-            if session.source_files:
-                src_path = session.source_files[0]
-                safe_path = _safe_resolve_path(src_path)
-                logger.info("尝试发文件: path=%s, safe=%s", src_path, safe_path)
-                if safe_path:
-                    fname = Path(src_path).name
-                    await reply_func(content=f"喏，这个是 {fname} 📄", file_path=str(safe_path))
-                else:
-                    await reply_func(content='这文件发不了，好像有问题 😅')
-            else:
-                await reply_func(content='翻了一下没找到对应的源文件 😅')
+            await self._send_file_reply(user_key, content, reply_func)
 
         return answer
 
+    async def _send_file_reply(self, user_key: str, content: str, reply_func):
+        session = self.sessions.get_or_create(user_key)
+        if not session.source_files:
+            route_query = content
+            for m in reversed(session.history):
+                if m["role"] == "user":
+                    route_query = m["content"]
+                    break
+            docs = self.retriever.retrieve(route_query)
+            if docs:
+                self.sessions.set_context(user_key, docs)
+        if session.source_files:
+            src_path = session.source_files[0]
+            safe_path = _safe_resolve_path(src_path)
+            if safe_path:
+                fname = Path(src_path).name
+                await reply_func(content=f"喏，这个是 {fname} 📄", file_path=str(safe_path))
+            else:
+                await reply_func(content='这文件发不了，好像有问题 😅')
+        else:
+            await reply_func(content='翻了一下没找到对应的源文件 😅')
+
     async def _send_split(self, text: str, reply_func):
-        segments = self._split_text(text)
-        for seg in segments:
+        for seg in self._split_text(text):
             await reply_func(content=seg)
 
     @staticmethod
@@ -274,9 +256,9 @@ class MessageHandler:
         logger.info("[私聊] %s 提问: %s", user_openid[:8], content[:50])
         return await self._process(user_openid, content, reply_func)
 
-    async def handle_group(self, content: str, group_openid: str, reply_func) -> str:
-        logger.info("[群] %s 提问: %s", group_openid[:8], content[:50])
-        return await self._process(group_openid, content, reply_func)
+    async def handle_group(self, content: str, group_openid: str, reply_func, sender: str | None = None) -> str:
+        logger.info("[群] %s 提问(%s): %s", group_openid[:8], sender or "?", content[:50])
+        return await self._process(group_openid, content, reply_func, sender=sender)
 
     async def handle_guild(self, content: str, guild_id: str, channel_id: str, reply_func) -> str:
         user_key = f"{guild_id}:{channel_id}"
