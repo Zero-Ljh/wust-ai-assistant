@@ -50,6 +50,12 @@ class MessageHandler:
         self.sessions = SessionManager()
         self.memory = UserMemory()
 
+    @staticmethod
+    def new_request_id() -> str:
+        import random
+        import string
+        return "req-" + "".join(random.choices(string.ascii_lowercase + string.digits, k=6))
+
     # ── 话题检测（独立调用，质量优先） ──
 
     def _detect_topic_shift(self, content: str, session) -> bool:
@@ -253,14 +259,17 @@ class MessageHandler:
         return segments
 
     async def handle_private(self, content: str, user_openid: str, reply_func) -> str:
-        logger.info("[私聊] %s 提问: %s", user_openid[:8], content[:50])
+        req_id = self.new_request_id()
+        logger.info("[%s] [私聊] %s 提问: %s", req_id, user_openid[:8], content[:50])
         return await self._process(user_openid, content, reply_func)
 
     async def handle_group(self, content: str, group_openid: str, reply_func, sender: str | None = None) -> str:
-        logger.info("[群] %s 提问(%s): %s", group_openid[:8], sender or "?", content[:50])
+        req_id = self.new_request_id()
+        logger.info("[%s] [群] %s 提问(%s): %s", req_id, group_openid[:8], sender or "?", content[:50])
         return await self._process(group_openid, content, reply_func, sender=sender)
 
     async def handle_guild(self, content: str, guild_id: str, channel_id: str, reply_func) -> str:
         user_key = f"{guild_id}:{channel_id}"
-        logger.info("[频道] %s 提问: %s", user_key[:8], content[:50])
+        req_id = self.new_request_id()
+        logger.info("[%s] [频道] %s 提问: %s", req_id, user_key[:8], content[:50])
         return await self._process(user_key, content, reply_func)

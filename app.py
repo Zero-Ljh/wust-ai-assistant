@@ -1,6 +1,7 @@
 import asyncio
 import logging
 from contextlib import asynccontextmanager
+from logging.handlers import RotatingFileHandler
 
 from fastapi import FastAPI
 
@@ -8,7 +9,14 @@ from config.settings import settings
 from bot.adapter import QQBotAdapter
 from bot.handlers import MessageHandler
 
-logging.basicConfig(level=getattr(logging, settings.log_level.upper()))
+logging.basicConfig(
+    level=getattr(logging, settings.log_level.upper()),
+    format="%(asctime)s %(levelname)s [%(name)s] %(message)s",
+    handlers=[
+        logging.StreamHandler(),
+        RotatingFileHandler("log/app.log", maxBytes=5 * 1024 * 1024, backupCount=7, encoding="utf-8"),
+    ],
+)
 logger = logging.getLogger(__name__)
 
 # 创建全局消息处理器和 QQ 机器人适配器
