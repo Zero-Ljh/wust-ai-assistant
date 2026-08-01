@@ -12,6 +12,19 @@ logger = logging.getLogger(__name__)
 KNOWLEDGE_ROOT = Path(__file__).parent.parent / "knowledge"
 
 
+def _safe_knowledge_path(fp: str) -> str | None:
+    """解析路径并验证在 knowledge/ 内，防止路径穿越；非法返回 None。"""
+    full_path = fp if Path(fp).is_absolute() else str(KNOWLEDGE_ROOT / fp)
+    p = Path(full_path).resolve()
+    root = KNOWLEDGE_ROOT.resolve()
+    try:
+        p.relative_to(root)
+    except ValueError:
+        logger.warning("路径穿越拦截: %s", fp)
+        return None
+    return str(p)
+
+
 class LlmFileRetriever:
     """LLM 路由 + 全文加载。
 
@@ -30,8 +43,10 @@ class LlmFileRetriever:
         docs = []
         for item in matched:
             fp = item["path"]
-            full_path = fp if Path(fp).is_absolute() else str(KNOWLEDGE_ROOT / fp)
-            text, sections = file_loader.load_structured(full_path, settings.ultra_long_threshold)
+            safe = _safe_knowledge_path(fp)
+            if not safe:
+                continue
+            text, sections = file_loader.load_structured(safe, settings.ultra_long_threshold, read_ref=fp)
             if not text:
                 logger.warning("文件读取失败: %s", fp)
                 continue
@@ -47,7 +62,9 @@ class LlmFileRetriever:
 
     def read_section(self, source: str, section_title: str) -> str | None:
         """[READ:] 定点读取章节（超长文件分级用）。"""
-        full_path = source if Path(source).is_absolute() else str(KNOWLEDGE_ROOT / source)
+        full_path = _safe_knowledge_path(source)
+        if not full_path:
+            return None
         text = load_file_content_plain(full_path)
         if not text:
             return None

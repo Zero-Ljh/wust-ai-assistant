@@ -64,16 +64,19 @@ def structure_text(text: str) -> str:
     return "".join(out)
 
 
-def load_structured(filepath: str, ultra_long: int) -> tuple[str, list[dict]]:
+def load_structured(filepath: str, ultra_long: int, read_ref: str | None = None) -> tuple[str, list[dict]]:
     """加载文件为 LLM 可用文本。
 
     全文 ≤ ultra_long：结构化（带章节标记）全文 + 完整章节索引。
     超过 ultra_long：返回摘要 + 章节清单（触发 [READ:] 分级读取）。
+    read_ref：非 None 时 [READ:] 标记用它（知识库相对路径），否则回退 basename。
     """
     content = load_file_content(filepath) or ""
     if len(content) <= ultra_long:
         return structure_text(content), build_section_index(content)
 
+    if read_ref is None:
+        read_ref = Path(filepath).name
     sections = build_section_index(content)
     # 章节清单：去重（保序）+ 截断，避免海量重复标题撑爆摘要
     seen = set()
@@ -87,6 +90,6 @@ def load_structured(filepath: str, ultra_long: int) -> tuple[str, list[dict]]:
         f"【超长文件】共 {len(content)} 字符，{len(sections)} 个章节。\n"
         f"摘要（全文开头）：{content[:500]}\n"
         f"章节清单：\n{listing}\n"
-        f"如需某章节详细内容，请用 [READ: {Path(filepath).name}#章节标题]"
+        f"如需某章节详细内容，请用 [READ: {read_ref}#章节标题]"
     )
     return abridged, sections
