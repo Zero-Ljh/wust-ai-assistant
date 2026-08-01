@@ -14,6 +14,15 @@ from config.settings import settings
 logger = logging.getLogger(__name__)
 
 
+def _sender_name(author) -> str:
+    """从 QQ 群消息 author 提取昵称；缺失回退 member_openid 前 6 位。"""
+    name = getattr(author, "member_name", "") or ""
+    if name and name.strip():
+        return name.strip()
+    oid = getattr(author, "member_openid", "") or ""
+    return oid[:6] or "同学"
+
+
 class _ReplyHelper:
     """多段消息回复助手，支持文字、文件和图片发送。"""
 
@@ -300,6 +309,7 @@ class QQBotAdapter:
                 content=content,
                 group_openid=data.group_openid,
                 reply_func=reply,
+                sender=_sender_name(getattr(data, "author", None)),
             )
 
         # --- 频道消息回调 ---
