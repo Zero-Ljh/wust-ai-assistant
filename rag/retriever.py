@@ -1,72 +1,60 @@
+"""检索器 — 纯 LLM 路由模式：选文件 → 全文加载（带章节标记）。"""
+
+import logging
+from pathlib import Path
+
 from rag.file_router import FileRouter
-from config.prompts.qa_prompt import QA_PROMPT_TEMPLATE
+from rag import file_loader
 from config.settings import settings
 
+logger = logging.getLogger(__name__)
 
-class Retriever:
-    """向量检索模式 — Chroma + BGE-M3。"""
-
-    def __init__(self):
-        from rag.chroma_client import WustChroma
-        from rag.embedder import WustEmbedder
-        self.db = WustChroma()
-        self.embedder = WustEmbedder()
-
-    def retrieve(self, query: str) -> list[dict]:
-        """根据问题检索相关片段。"""
-        query_emb = self.embedder.embed(query)
-        results = self.db.search(query_emb, top_k=settings.rag_top_k)
-        return results
-
-    def build_prompt(self, query: str, context_docs: list[dict]) -> str:
-        """将检索结果拼装成给 LLM 的 Prompt。"""
-        context_parts = []
-        for i, doc in enumerate(context_docs, 1):
-            source = doc["metadata"].get("source", "未知来源")
-            context_parts.append(f"[{i}] {doc['text']}\n（来源：{source}）")
-
-        context_str = "\n\n".join(context_parts)
-        return QA_PROMPT_TEMPLATE.format(context=context_str, question=query)
+KNOWLEDGE_ROOT = Path(__file__).parent.parent / "knowledge"
 
 
 class LlmFileRetriever:
-    """LLM 路由模式 — 用 LLM 选文件，读完整内容。"""
+    """LLM 路由 + 全文加载。
+
+    route() 返回顺序即相关度顺序，docs 保持该顺序（相关文件靠前）。
+    """
 
     def __init__(self):
         self.router = FileRouter()
 
     def retrieve(self, query: str) -> list[dict]:
-        """返回多个相关文件的内容（兼容向量检索接口）。"""
-        filepaths = self.router.route(query)
-        if not filepaths:
+        """返回相关文件内容，保持路由相关度顺序。"""
+        matched = self.router.route(query)
+        if not matched:
             return []
 
         docs = []
-        for fp in filepaths:
-            content = self.router.get_file_content(fp)
-            if content:
-                docs.append({
-                    "text": content,
-                    "metadata": {"source": fp},
-                })
+        for item in matched:
+            fp = item["path"]
+            full_path = fp if Path(fp).is_absolute() else str(KNOWLEDGE_ROOT / fp)
+            text, sections = file_loader.load_structured(full_path, settings.ultra_long_threshold)
+            if not text:
+                logger.warning("文件读取失败: %s", fp)
+                continue
+            docs.append({
+                "text": text,
+                "metadata": {
+                    "source": fp,
+                    "reason": item.get("reason", ""),
+                    "sections": sections,
+                },
+            })
         return docs
 
-    def build_prompt(self, query: str, context_docs: list[dict]) -> str:
-        """将多个文件内容拼装成 Prompt。"""
-        if not context_docs:
-            return QA_PROMPT_TEMPLATE.format(
-                context="没有找到相关信息。", question=query
-            )
+    def read_section(self, source: str, section_title: str) -> str | None:
+        """[READ:] 定点读取章节（超长文件分级用）。"""
+        full_path = source if Path(source).is_absolute() else str(KNOWLEDGE_ROOT / source)
+        text = load_file_content_plain(full_path)
+        if not text:
+            return None
+        return file_loader.get_section_content(text, section_title)
 
-        parts = []
-        for i, doc in enumerate(context_docs, 1):
-            source = doc["metadata"].get("source", "未知来源")
-            content = doc["text"]
-            parts.append(
-                f"【来源 {i}】{source}\n"
-                f"这是我从源文件翻出来的内容，只能用它来回答，不能靠自己知道的信息补充：\n\n"
-                f"{content}"
-            )
 
-        context_str = "\n\n---\n\n".join(parts)
-        return QA_PROMPT_TEMPLATE.format(context=context_str, question=query)
+def load_file_content_plain(filepath: str) -> str | None:
+    """读取原始全文（不做结构化）。"""
+    from data.loader import load_file_content
+    return load_file_content(filepath)
