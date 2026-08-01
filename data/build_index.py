@@ -42,7 +42,19 @@ def extract_summary_from_file(filepath: Path) -> str:
 
 
 def collect_source_files() -> list[dict]:
-    """遍历所有话题文件夹，收集一手源文件信息。"""
+    """遍历所有话题文件夹，收集一手源文件信息。
+
+    增量保留：重建索引时读取旧 data/file_index.json，仍存在的文件保留其
+    已有 keywords（不重置），仅新增文件 keywords 为空。
+    """
+    old_keywords: dict[str, list] = {}
+    if INDEX_OUTPUT.exists():
+        try:
+            old_index = json.loads(INDEX_OUTPUT.read_text(encoding="utf-8"))
+            old_keywords = {e["path"]: e.get("keywords", []) for e in old_index}
+        except (json.JSONDecodeError, OSError):
+            old_keywords = {}
+
     files = []
     for readme_path in sorted(KNOWLEDGE_ROOT.rglob("README.md")):
         topic_dir = readme_path.parent
@@ -67,7 +79,7 @@ def collect_source_files() -> list[dict]:
                     "topic": topic_name,
                     "category": category,
                     "summary": summary or topic_name,
-                    "keywords": [],
+                    "keywords": old_keywords.get(rel_path, []),
                 })
 
     return files

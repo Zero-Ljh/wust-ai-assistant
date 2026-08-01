@@ -17,6 +17,16 @@ KNOWLEDGE_ROOT = Path(__file__).parent.parent / "knowledge"
 ALLOWED_EXTENSIONS = {".txt", ".md", ".pdf", ".docx", ".doc", ".png", ".jpg", ".jpeg", ".gif"}
 
 
+def _pick_best_file(files: list[str], query: str) -> str | None:
+    """从候选文件里选与 query 字符重叠度最高的；平局取第一个。"""
+    best, best_score = None, -1
+    for path in files:
+        score = sum(1 for ch in query if ch.isalnum() and not ch.isspace() and ch in path)
+        if score > best_score:
+            best, best_score = path, score
+    return best if best is not None else (files[0] if files else None)
+
+
 def _safe_resolve_path(src_path: str) -> Path | None:
     """安全解析文件路径，防止路径穿越。"""
     p = Path(src_path)
@@ -219,8 +229,8 @@ class MessageHandler:
             if docs:
                 self.sessions.set_context(user_key, docs)
         if session.source_files:
-            src_path = session.source_files[0]
-            safe_path = _safe_resolve_path(src_path)
+            src_path = _pick_best_file(session.source_files, content)
+            safe_path = _safe_resolve_path(src_path) if src_path else None
             if safe_path:
                 fname = Path(src_path).name
                 await reply_func(content=f"喏，这个是 {fname} 📄", file_path=str(safe_path))
