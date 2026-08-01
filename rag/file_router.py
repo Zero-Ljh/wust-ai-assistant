@@ -85,9 +85,16 @@ class FileRouter:
             except json.JSONDecodeError:
                 return []
 
+        # 类型守卫：合法 JSON 但非数组（单对象/字符串数组）直接拒绝
+        if not isinstance(data, list):
+            return []
+
         valid_paths = {f["path"] for f in self.index}
         out = []
         for item in data:
+            # 跳过非 dict 元素，避免 AttributeError 逃出解析函数白烧重试
+            if not isinstance(item, dict):
+                continue
             p = str(item.get("path", ""))
             if p in valid_paths:
                 out.append({"path": p, "reason": str(item.get("reason", ""))})

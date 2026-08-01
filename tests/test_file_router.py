@@ -2,7 +2,16 @@ import json
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+import pytest
+
 from rag.file_router import FileRouter
+
+
+@pytest.fixture(autouse=True)
+def _no_openai_construction():
+    """FileRouter() 构造真实 OpenAI client 需要 key，测试中全部 mock。"""
+    with patch("rag.file_router.OpenAI"):
+        yield
 
 
 def _make_index(tmp_path, entries):
@@ -30,6 +39,19 @@ def test_parse_result_handles_junk():
     router._index = []
     assert router._parse_result("无") == []
     assert router._parse_result("") == []
+
+
+def test_parse_result_rejects_non_list_json():
+    router = FileRouter()
+    router._index = [{"path": "a.txt", "topic": "t", "category": "c", "summary": "s", "keywords": []}]
+    assert router._parse_result('{"path": "a.txt"}') == []
+    assert router._parse_result('["a.txt"]') == []
+
+
+def test_parse_result_skips_non_dict_items():
+    router = FileRouter()
+    router._index = [{"path": "a.txt", "topic": "t", "category": "c", "summary": "s", "keywords": []}]
+    assert router._parse_result('[{"path": "a.txt", "reason": "r"}, "junk"]') == [{"path": "a.txt", "reason": "r"}]
 
 
 def test_keyword_fallback():
