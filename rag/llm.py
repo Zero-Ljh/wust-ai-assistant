@@ -1,8 +1,37 @@
+import time
+
 from openai import OpenAI
 
 from config.settings import settings
 from bot.qq_emoji import PROMPT_REFERENCE
 from config.prompts.qa_prompt import CITATION_RULES
+
+
+class LLMError(Exception):
+    """LLM 调用最终失败（已重试）。"""
+
+
+class LLMTimeoutError(LLMError):
+    pass
+
+
+class LLMRateLimitError(LLMError):
+    pass
+
+
+class LLMAPIError(LLMError):
+    pass
+
+
+def _is_timeout(e: Exception) -> bool:
+    """判断是否为超时类异常（内置 TimeoutError + openai APITimeoutError）。"""
+    if isinstance(e, TimeoutError):
+        return True
+    try:
+        from openai import APITimeoutError
+        return isinstance(e, APITimeoutError)
+    except ImportError:
+        return False
 
 
 class LLMInvoker:
@@ -20,17 +49,33 @@ class LLMInvoker:
         return self.ask_messages([{"role": "user", "content": prompt}])
 
     def ask_messages(self, messages: list[dict]) -> str:
-        """发送完整 messages 数组，返回模型回答。
+        """发送完整 messages 数组；带超时与指数退避重试。"""
+        last_error: Exception | None = None
+        for attempt in range(settings.llm_max_retries):
+            try:
+                resp = self.client.chat.completions.create(
+                    model=self.model,
+                    messages=messages,
+                    temperature=0.8,
+                    max_tokens=2048,
+                    timeout=settings.llm_timeout,
+                )
+                return resp.choices[0].message.content
+            except Exception as e:
+                last_error = e
+                status = getattr(getattr(e, "response", None), "status_code", None)
+                retryable = status in (429, 500, 502, 503, 504) or _is_timeout(e)
+                if not retryable:
+                    break
+                if attempt < settings.llm_max_retries - 1:
+                    time.sleep(2 ** attempt)
 
-        调用方负责拼好 system + 历史 + 当前问题的完整数组。
-        """
-        resp = self.client.chat.completions.create(
-            model=self.model,
-            messages=messages,
-            temperature=0.8,
-            max_tokens=1024,
-        )
-        return resp.choices[0].message.content
+        if _is_timeout(last_error):
+            raise LLMTimeoutError(str(last_error)) from last_error
+        status = getattr(getattr(last_error, "response", None), "status_code", None)
+        if status == 429:
+            raise LLMRateLimitError(str(last_error)) from last_error
+        raise LLMAPIError(str(last_error)) from last_error
 
     def verify_answer(self, question: str, context: str, answer: str) -> tuple[str, str | None]:
         """回答事实自检。返回 (status, corrected)。
