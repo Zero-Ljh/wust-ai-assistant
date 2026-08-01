@@ -1,0 +1,91 @@
+"""LLM 批量生成文件关键词摘要，供路由使用（断点续跑）。
+
+用法: python -m data.summarize_files
+读取 data/file_index.json，为每个缺少 keywords 的文件调用 DeepSeek
+生成 3-8 个关键词，写回文件。进度存 data/summarize_progress.json。
+"""
+
+import json
+import logging
+from pathlib import Path
+
+from openai import OpenAI
+
+from config.settings import settings
+
+logger = logging.getLogger(__name__)
+
+INDEX_PATH = Path(__file__).parent / "file_index.json"
+PROGRESS_PATH = Path(__file__).parent / "summarize_progress.json"
+
+KEYWORDS_PROMPT = """你是文件检索专家。根据文件名、所属话题和内容摘要，输出该文件的关键词列表。
+要求：
+- 3-8 个词，覆盖主题、适用对象、关键政策（如"保研""成绩排名""奖学金"）
+- 只输出 JSON 数组，例如：["保研", "推免", "成绩排名"]
+"""
+
+
+def summarize_batch(file_entries: list[dict], client) -> list[dict]:
+    """为每个文件生成 keywords，写回 entries（失败的文件 keywords=[]）。"""
+    for entry in file_entries:
+        prompt = (
+            f"{KEYWORDS_PROMPT}\n\n"
+            f"文件路径: {entry['path']}\n"
+            f"所属话题: {entry.get('topic', '')}\n"
+            f"内容摘要: {entry.get('summary', '')}"
+        )
+        try:
+            resp = client.chat.completions.create(
+                model=settings.deepseek_model,
+                messages=[{"role": "user", "content": prompt}],
+                temperature=0.1,
+                max_tokens=200,
+            )
+            keywords = json.loads(resp.choices[0].message.content.strip())
+            entry["keywords"] = [str(k) for k in keywords][:8]
+        except Exception as e:
+            logger.warning("关键词生成失败 %s: %s", entry["path"], e)
+            entry["keywords"] = []
+    return file_entries
+
+
+def main():
+    if not INDEX_PATH.exists():
+        logger.error("file_index.json 不存在，请先运行 data/build_index.py")
+        return
+
+    with open(INDEX_PATH, "r", encoding="utf-8") as f:
+        entries = json.load(f)
+
+    progress = []
+    if PROGRESS_PATH.exists():
+        progress = json.loads(PROGRESS_PATH.read_text(encoding="utf-8"))
+
+    todo = [e for e in entries if e.get("keywords") is None and e["path"] not in progress]
+    if not todo:
+        print(f"全部 {len(entries)} 个文件已有 keywords，跳过")
+        return
+
+    client = OpenAI(api_key=settings.deepseek_api_key, base_url=settings.deepseek_api_base)
+    done = summarize_batch(todo, client)
+
+    # 写回索引 + 进度
+    done_paths = [e["path"] for e in done]
+    progress.extend(done_paths)
+    PROGRESS_PATH.write_text(json.dumps(progress, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    by_path = {e["path"]: e for e in done}
+    for e in entries:
+        if e["path"] in by_path:
+            e["keywords"] = by_path[e["path"]].get("keywords", [])
+    INDEX_PATH.write_text(json.dumps(entries, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"完成 {len(done)} 个文件，共 {len(entries)} 个")
+
+    # 展示抽样
+    for e in done[:5]:
+        print(f"  [{e.get('topic')}] {Path(e['path']).name} -> {e.get('keywords')}")
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+    main()

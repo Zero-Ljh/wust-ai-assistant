@@ -67,6 +67,7 @@ def collect_source_files() -> list[dict]:
                     "topic": topic_name,
                     "category": category,
                     "summary": summary or topic_name,
+                    "keywords": [],
                 })
 
     return files
