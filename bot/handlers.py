@@ -138,10 +138,10 @@ class MessageHandler:
         # 4. [READ:] 超长文件分级（最多补 1 轮）
         read_marker = re.search(r"\[READ:\s*(.+?)#(.+?)\]", answer)
         if read_marker:
+            answer = re.sub(r"\s*\[READ:[^\]]*\]", "", answer)
             src, sec = read_marker.group(1).strip(), read_marker.group(2).strip()
             sec_content = self.retriever.read_section(src, sec)
             if sec_content:
-                answer = re.sub(r"\s*\[READ:[^\]]*\]", "", answer)
                 messages.append({"role": "user", "content": f"【章节内容】{src} / {sec}\n{sec_content}\n\n请基于以上章节内容重新回答。"})
                 try:
                     answer = self.llm.ask_messages(messages)

@@ -10,3 +10,5 @@ bs4==0.0.2
 lxml==5.2.0
 openai==1.0.0
 qg-botsdk>=4.3.0
+pytest==8.3.4
+pytest-asyncio==0.24.0
