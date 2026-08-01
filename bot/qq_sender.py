@@ -144,6 +144,8 @@ class QqSender:
         t = self.target
         bot_url = "https://api.sgroup.qq.com"
         session_headers = getattr(getattr(self.api, "_session", None), "_session", None)
+        if session_headers is None:
+            logger.warning("无法从 SDK 会话获取认证头，文件上传可能失败")
         headers = dict(session_headers.headers) if session_headers else {"Authorization": "QQBot " + ""}
         headers["Content-Type"] = "application/json"
 
@@ -180,11 +182,19 @@ class QqSender:
     async def _send_media(self, text: str, file_info: str):
         await self._throttle()
         t = self.target
-        if t["type"] == "private":
-            await self.api.send_qq_dm(
-                user_openid=t["user_openid"], content=text, media_file_info=file_info,
-            )
-        elif t["type"] == "group":
-            await self.api.send_group_msg(
-                group_openid=t["group_openid"], content=text, media_file_info=file_info,
-            )
+        try:
+            if t["type"] == "private":
+                await self.api.send_qq_dm(
+                    user_openid=t["user_openid"], content=text, media_file_info=file_info,
+                )
+            elif t["type"] == "group":
+                await self.api.send_group_msg(
+                    group_openid=t["group_openid"], content=text, media_file_info=file_info,
+                )
+        except Exception as e:
+            logger.error("媒体发送失败: %s", e, exc_info=True)
+            # 回退文案（send_text 自身失败则不再兜底，避免递归）
+            try:
+                await self.send_text(f"{text}\n（媒体发送失败）")
+            except Exception:
+                pass
