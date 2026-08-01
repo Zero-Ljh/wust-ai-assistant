@@ -16,8 +16,9 @@ def _no_real_storage():
 def _mk_session(mgr, key, n_rounds=3):
     s = mgr.get_or_create(key)
     for i in range(n_rounds):
-        s.history.append({"role": "user", "content": f"问题{i}", "sender": None, "ts": time.time()})
-        s.history.append({"role": "assistant", "content": f"回答{i}", "sender": None, "ts": time.time()})
+        # 内容加 padding：每条约 43 字符，多轮后远超 max_chars，真实触发预算裁剪分支
+        s.history.append({"role": "user", "content": f"问题{i}" + "x" * 40, "sender": None, "ts": time.time()})
+        s.history.append({"role": "assistant", "content": f"回答{i}" + "x" * 40, "sender": None, "ts": time.time()})
     return s
 
 
@@ -44,12 +45,16 @@ def test_build_messages_with_history():
 
 def test_build_messages_budget_trims_history():
     mgr = SessionManager()
-    _mk_session(mgr, "k", 20)  # 20 轮（每轮约 120 字符 → 历史约 2400 字符）
+    _mk_session(mgr, "k", 20)  # 20 轮 × 每条约 43 字符 → 历史约 1720 字符 > 500 预算
     msgs = mgr.build_messages("k", "q", [], "", max_chars=500)
     # 预算只约束历史部分（system 和当前回合除外）
     kept = msgs[1:-1]
     total = sum(len(m["content"]) for m in kept)
     assert total <= 500 + 200
+    # 最旧消息被裁剪（reversed+break 分支真实触发）
+    assert not any("问题0" in m["content"] for m in kept)
+    # 最新消息保留
+    assert any("问题19" in m["content"] for m in kept)
 
 
 def test_set_summary_appears_before_history():
