@@ -58,7 +58,7 @@ class MessageHandler:
 
     # ── 话题检测（独立调用，质量优先） ──
 
-    def _detect_topic_shift(self, content: str, session) -> bool:
+    def _detect_topic_shift(self, req_id: str, content: str, session) -> bool:
         if not session.history:
             return True
         recent = []
@@ -80,15 +80,15 @@ class MessageHandler:
             resp = self.llm.ask(prompt)
             match = re.search(r"[AB]", resp)
             is_new = match and match.group() == "B"
-            logger.info("话题检测: new=%s resp=%s", is_new, (resp or "")[:40])
+            logger.info("[%s] 话题检测: new=%s resp=%s", req_id, is_new, (resp or "")[:40])
             return is_new
         except Exception as e:
-            logger.warning("话题检测调用失败，默认重新路由: %s", e)
+            logger.warning("[%s] 话题检测调用失败，默认重新路由: %s", req_id, e)
             return True
 
     # ── 话题压缩 ──
 
-    def _compress_old_topic(self, user_key: str):
+    def _compress_old_topic(self, req_id: str, user_key: str):
         """把旧话题历史压缩为滚动摘要，保留最近 2 轮原文。"""
         session = self.sessions.get_or_create(user_key)
         if not session.history:
@@ -106,29 +106,30 @@ class MessageHandler:
                 prev = session.summary
                 session.summary = (prev + "\n" + summary) if prev else summary
                 session.history = session.history[-self.HISTORY_EXTRA_ROUNDS * 2:]
-                logger.info("话题切换：旧话题已压缩为摘要")
+                logger.info("[%s] 话题切换：旧话题已压缩为摘要", req_id)
         except Exception as e:
-            logger.warning("话题压缩失败: %s", e)
+            logger.warning("[%s] 话题压缩失败: %s", req_id, e)
 
     # ── 核心处理 ──
 
-    async def _process(self, user_key: str, content: str, reply_func, sender: str | None = None):
+    async def _process(self, req_id: str, user_key: str, content: str, reply_func, sender: str | None = None):
+        logger.info("[%s] 收到消息", req_id)
         session = self.sessions.get_or_create(user_key)
         user_info_prompt = self.memory.to_prompt(user_key)
 
         # 1. 话题检测
-        is_new_topic = self._detect_topic_shift(content, session)
+        is_new_topic = self._detect_topic_shift(req_id, content, session)
         if is_new_topic:
-            self._compress_old_topic(user_key)
+            self._compress_old_topic(req_id, user_key)
 
         # 2. 路由 / 延续
         if is_new_topic:
             docs = self.retriever.retrieve(content)
             self.sessions.set_context(user_key, docs)
-            logger.info("新话题路由完成，docs=%d", len(docs))
+            logger.info("[%s] 新话题路由完成，docs=%d", req_id, len(docs))
         else:
             docs = session.context_docs
-            logger.info("延续话题，复用上下文 docs=%d", len(docs))
+            logger.info("[%s] 延续话题，复用上下文 docs=%d", req_id, len(docs))
 
         # 3. 动态组装 + 回答
         messages = self.sessions.build_messages(
@@ -138,7 +139,7 @@ class MessageHandler:
         try:
             answer = self.llm.ask_messages(messages)
         except Exception as e:
-            logger.error("LLM 调用失败: %s", e)
+            logger.error("[%s] LLM 调用失败: %s", req_id, e)
             answer = '抱歉，我这边出了点问题，稍后再试试 😅'
 
         # 4. [READ:] 超长文件分级（最多补 1 轮）
@@ -152,7 +153,7 @@ class MessageHandler:
                 try:
                     answer = self.llm.ask_messages(messages)
                 except Exception as e:
-                    logger.error("[READ:] 补答失败: %s", e)
+                    logger.error("[%s] [READ:] 补答失败: %s", req_id, e)
 
         # 5. 图片/文件标记提取
         image_marker = re.search(r"\[IMAGE:\s*(.+?)\]", answer)
@@ -172,12 +173,12 @@ class MessageHandler:
             try:
                 status, corrected = self.llm.verify_answer(content, context_str, answer)
                 if status == "FIX" and corrected:
-                    logger.info("自检修正（verification: fixed）")
+                    logger.info("[%s] 自检修正（verification: fixed）", req_id)
                     answer = corrected
                 else:
-                    logger.info("自检结果: %s", status)
+                    logger.info("[%s] 自检结果: %s", req_id, status)
             except Exception as e:
-                logger.warning("自检调用失败: %s", e)
+                logger.warning("[%s] 自检调用失败: %s", req_id, e)
 
         # 7. 用户信息提取 + 话题记录
         extracted = self.memory.extract_from_message(user_key, content)
@@ -261,15 +262,15 @@ class MessageHandler:
     async def handle_private(self, content: str, user_openid: str, reply_func) -> str:
         req_id = self.new_request_id()
         logger.info("[%s] [私聊] %s 提问: %s", req_id, user_openid[:8], content[:50])
-        return await self._process(user_openid, content, reply_func)
+        return await self._process(req_id, user_openid, content, reply_func)
 
     async def handle_group(self, content: str, group_openid: str, reply_func, sender: str | None = None) -> str:
         req_id = self.new_request_id()
         logger.info("[%s] [群] %s 提问(%s): %s", req_id, group_openid[:8], sender or "?", content[:50])
-        return await self._process(group_openid, content, reply_func, sender=sender)
+        return await self._process(req_id, group_openid, content, reply_func, sender=sender)
 
     async def handle_guild(self, content: str, guild_id: str, channel_id: str, reply_func) -> str:
         user_key = f"{guild_id}:{channel_id}"
         req_id = self.new_request_id()
         logger.info("[%s] [频道] %s 提问: %s", req_id, user_key[:8], content[:50])
-        return await self._process(user_key, content, reply_func)
+        return await self._process(req_id, user_key, content, reply_func)

@@ -47,7 +47,7 @@ async def test_process_new_topic_flows(tmp_path):
         async def reply(content="", file_path="", image_url=""):
             replies.append(content)
 
-        await h._process("k1", "保研条件是什么", reply)
+        await h._process("req-test", "k1", "保研条件是什么", reply)
         assert "30%" in replies[0]
         # 净化入库：历史只存问题+回答，不含参考信息
         hist = h.sessions.get_or_create("k1").history
@@ -76,13 +76,13 @@ async def test_process_followup_keeps_context(tmp_path):
         async def reply(content="", file_path="", image_url=""):
             replies.append(content)
 
-        await h._process("k1", "保研条件是什么", reply)
+        await h._process("req-test", "k1", "保研条件是什么", reply)
 
         # 伪造话题检测为延续（A），并预置历史
         h.sessions.append_history("k1", "user", "保研条件是什么")
         h.sessions.append_history("k1", "assistant", "新话题回答")
         with patch.object(h, "_detect_topic_shift", return_value=False):
-            await h._process("k1", "那需要面试吗", reply)
+            await h._process("req-test", "k1", "那需要面试吗", reply)
 
         # 延续话题复用 context_docs，不重新路由
         assert RR.return_value.retrieve.call_count == 1
