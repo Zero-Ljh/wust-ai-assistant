@@ -1,5 +1,7 @@
 """验收：核心链路不变量。"""
 
+from unittest.mock import patch
+
 from bot.handlers import MessageHandler
 from bot.session import SessionManager
 from rag.file_loader import structure_text, build_section_index
@@ -12,6 +14,16 @@ def test_message_handler_components_connect():
     assert h.llm is not None
     assert h.sessions is not None
     assert h.memory is not None
+
+
+def test_message_handler_loads_sessions_on_init():
+    """重启后会话可恢复：构造 MessageHandler 时必须触发 load_all。"""
+    with patch("bot.handlers.LlmFileRetriever") as RR, \
+         patch("bot.handlers.LLMInvoker") as LLM, \
+         patch("bot.handlers.SessionManager") as SM, \
+         patch("bot.handlers.UserMemory") as UM:
+        h = MessageHandler()
+        h.sessions.load_all.assert_called_once()
 
 
 def test_session_persists_via_sqlite(tmp_path):

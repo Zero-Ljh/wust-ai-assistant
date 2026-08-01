@@ -2,12 +2,15 @@ import asyncio
 import logging
 from contextlib import asynccontextmanager
 from logging.handlers import RotatingFileHandler
+from pathlib import Path
 
 from fastapi import FastAPI
 
 from config.settings import settings
 from bot.adapter import QQBotAdapter
 from bot.handlers import MessageHandler
+
+Path("log").mkdir(parents=True, exist_ok=True)  # RotatingFileHandler 相对路径的目录保障
 
 logging.basicConfig(
     level=getattr(logging, settings.log_level.upper()),

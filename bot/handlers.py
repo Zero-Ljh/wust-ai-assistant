@@ -49,6 +49,7 @@ class MessageHandler:
         self.llm = LLMInvoker()
         self.sessions = SessionManager()
         self.memory = UserMemory()
+        self.sessions.load_all()  # 重启后恢复历史会话
 
     @staticmethod
     def new_request_id() -> str:
