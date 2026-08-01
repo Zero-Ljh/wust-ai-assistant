@@ -3,6 +3,7 @@
 用法: python -m data.summarize_files
 读取 data/file_index.json，为每个缺少 keywords 的文件调用 DeepSeek
 生成 3-8 个关键词，写回文件。进度存 data/summarize_progress.json。
+逐文件立即写盘（索引 + 进度），进程中断后可断点续跑。
 """
 
 import json
@@ -58,6 +59,25 @@ def summarize_batch(file_entries: list[dict], client) -> list[dict]:
     return file_entries
 
 
+def _run_with_persistence(entries: list[dict], progress: list[str], client, index_path, progress_path):
+    """逐文件生成 keywords 并立即持久化，进程中断时已完成文件不丢失。
+
+    每个文件处理完立即落盘（而非全部完成后一次性写）：
+    - 成功（keywords 非空）→ 立即追加到 progress 并写盘，崩溃后不再重做
+    - 无论成败 → 立即把该文件 keywords 写回索引（失败为 []，下次运行重试）
+    保持 summarize_batch 接口不变：每次只传单文件列表。
+    返回已处理文件的列表（成功与失败均含）。
+    """
+    done = []
+    for entry in _pending_entries(entries, progress):
+        done.extend(summarize_batch([entry], client))
+        if entry.get("keywords"):
+            progress.append(entry["path"])
+            progress_path.write_text(json.dumps(progress, ensure_ascii=False, indent=2), encoding="utf-8")
+        index_path.write_text(json.dumps(entries, ensure_ascii=False, indent=2), encoding="utf-8")
+    return done
+
+
 def main():
     if not INDEX_PATH.exists():
         logger.error("file_index.json 不存在，请先运行 data/build_index.py")
@@ -76,18 +96,7 @@ def main():
         return
 
     client = OpenAI(api_key=settings.deepseek_api_key, base_url=settings.deepseek_api_base)
-    done = summarize_batch(todo, client)
-
-    # 写回索引 + 进度（只记录成功文件，失败文件 keywords=[] 下次运行会重试）
-    done_paths = [e["path"] for e in done if e.get("keywords")]
-    progress.extend(done_paths)
-    PROGRESS_PATH.write_text(json.dumps(progress, ensure_ascii=False, indent=2), encoding="utf-8")
-
-    by_path = {e["path"]: e for e in done}
-    for e in entries:
-        if e["path"] in by_path:
-            e["keywords"] = by_path[e["path"]].get("keywords", [])
-    INDEX_PATH.write_text(json.dumps(entries, ensure_ascii=False, indent=2), encoding="utf-8")
+    done = _run_with_persistence(entries, progress, client, INDEX_PATH, PROGRESS_PATH)
     print(f"完成 {len(done)} 个文件，共 {len(entries)} 个")
 
     # 展示抽样
