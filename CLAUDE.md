@@ -29,7 +29,7 @@ wust助手/
 ## 工作流约定
 1. 开始新功能前，先搜索 `.ai-workflow/learnings/` 中的历史经验
 2. 计划文件标注文件路径和行号范围
-3. 提交信息格式：`type: 简短描述`（如 `feat: add Chroma vector DB wrapper`）
+3. 提交信息格式：`type: 简短描述`（如 `feat: add user memory`）
 4. 每完成一个 Task 或阶段，写一份 learnings 文件
 5. 所有 API 密钥存 `.env`，不提交
 

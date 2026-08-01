@@ -25,6 +25,7 @@ data/raw/
 api_test.txt
 rag_result.txt
 chroma_info.txt
+data/summarize_progress.json
 
 # 项目工具
 .ai-skills/
