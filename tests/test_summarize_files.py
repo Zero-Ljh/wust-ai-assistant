@@ -1,7 +1,7 @@
 import json
 from unittest.mock import Mock
 
-from data.summarize_files import summarize_batch
+from data.summarize_files import _pending_entries, summarize_batch
 
 
 class FakeResp:
@@ -37,3 +37,21 @@ def test_summarize_batch_handles_bad_json():
     client = FakeClient("不是JSON")
     out = summarize_batch(entries, client)
     assert out[0]["keywords"] == []
+
+
+def test_pending_entries_skips_files_with_keywords():
+    entries = [
+        {"path": "a.txt", "keywords": ["保研", "推免"]},
+        {"path": "b.txt", "keywords": []},
+        {"path": "c.txt"},
+    ]
+    assert _pending_entries(entries, []) == [entries[1], entries[2]]
+
+
+def test_pending_entries_includes_empty_and_retries_failed():
+    entries = [
+        {"path": "a.txt", "keywords": []},  # 不在 progress → 待处理
+        {"path": "b.txt", "keywords": []},  # 在 progress → 跳过
+        {"path": "c.txt"},  # 无 keywords 字段 → 待处理
+    ]
+    assert _pending_entries(entries, ["b.txt"]) == [entries[0], entries[2]]

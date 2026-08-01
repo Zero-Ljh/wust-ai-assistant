@@ -25,6 +25,15 @@ KEYWORDS_PROMPT = """你是文件检索专家。根据文件名、所属话题�
 """
 
 
+def _pending_entries(entries: list[dict], progress: list[str]) -> list[dict]:
+    """筛选待生成关键词的文件：keywords 为空（含缺失）且未在 progress 中。
+
+    空列表被视为待处理，因此生成失败（写回 []）的文件下次运行会重试；
+    progress 只记录成功文件，避免失败文件永不重试。
+    """
+    return [e for e in entries if not e.get("keywords") and e["path"] not in progress]
+
+
 def summarize_batch(file_entries: list[dict], client) -> list[dict]:
     """为每个文件生成 keywords，写回 entries（失败的文件 keywords=[]）。"""
     for entry in file_entries:
@@ -61,7 +70,7 @@ def main():
     if PROGRESS_PATH.exists():
         progress = json.loads(PROGRESS_PATH.read_text(encoding="utf-8"))
 
-    todo = [e for e in entries if e.get("keywords") is None and e["path"] not in progress]
+    todo = _pending_entries(entries, progress)
     if not todo:
         print(f"全部 {len(entries)} 个文件已有 keywords，跳过")
         return
@@ -69,8 +78,8 @@ def main():
     client = OpenAI(api_key=settings.deepseek_api_key, base_url=settings.deepseek_api_base)
     done = summarize_batch(todo, client)
 
-    # 写回索引 + 进度
-    done_paths = [e["path"] for e in done]
+    # 写回索引 + 进度（只记录成功文件，失败文件 keywords=[] 下次运行会重试）
+    done_paths = [e["path"] for e in done if e.get("keywords")]
     progress.extend(done_paths)
     PROGRESS_PATH.write_text(json.dumps(progress, ensure_ascii=False, indent=2), encoding="utf-8")
 
