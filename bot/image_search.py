@@ -3,17 +3,34 @@
 import logging
 import re
 import json
+import time
 
 logger = logging.getLogger(__name__)
 
+_cache: dict[str, tuple[list[str], float]] = {}
+_cache_ttl: int = 3600  # 由 settings 注入
+
 
 def search_images(query: str, max_results: int = 3) -> list[str]:
-    """搜索网络图片。"""
-    urls = _search_sogou(query, max_results)
-    if urls:
-        return urls
-    urls = _search_ddg(query, max_results)
-    return urls
+    """搜索网络图片（缓存 + 搜狗→Bing→DDG 轮询）。"""
+    from config.settings import settings
+    global _cache_ttl
+    _cache_ttl = settings.image_cache_ttl
+
+    now = time.time()
+    hit = _cache.get(query)
+    if hit and now - hit[1] < _cache_ttl:
+        return hit[0][:max_results]
+
+    for engine in (_search_sogou, _search_bing, _search_ddg):
+        try:
+            urls = engine(query, max_results)
+            if urls:
+                _cache[query] = (urls, now)
+                return urls[:max_results]
+        except Exception:
+            continue
+    return []
 
 
 def _search_sogou(query: str, max_results: int) -> list[str]:
@@ -80,6 +97,39 @@ def _search_sogou(query: str, max_results: int) -> list[str]:
 
     except Exception as e:
         logger.debug("搜狗搜索失败: %s", e)
+        return []
+
+
+def _search_bing(query: str, max_results: int) -> list[str]:
+    """Bing 图片搜索（兜底，国内可访问）。"""
+    try:
+        import httpx
+        headers = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+            "Accept-Language": "zh-CN,zh;q=0.9",
+        }
+        r = httpx.get(
+            "https://www.bing.com/images/search",
+            params={"q": query, "form": "HDRSC2"},
+            headers=headers,
+            follow_redirects=True,
+            timeout=15,
+        )
+        if r.status_code != 200:
+            return []
+        # murl 是原图地址
+        urls = re.findall(r'murl&quot;:&quot;(https?://[^&"]+)', r.text)
+        if not urls:
+            urls = re.findall(r'"murl":"(https?://[^"]+)"', r.text)
+        seen, out = set(), []
+        for u in urls:
+            u = u.replace("\\/", "/").replace("&amp;", "&")
+            if u not in seen and u.startswith("http") and not u.endswith(".svg"):
+                seen.add(u)
+                out.append(u)
+        return out[:max_results]
+    except Exception as e:
+        logger.debug("Bing 搜索失败: %s", e)
         return []
 
 
